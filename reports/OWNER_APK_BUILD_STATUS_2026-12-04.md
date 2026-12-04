@@ -1,23 +1,20 @@
-# EarnReferIndia — Owner APK Build Update
-**Checked:** 04 December 2026 (IST)
+# EarnReferIndia Owner APK — Build and Upload Report
+Date: 2026-12-04
 
-## Work completed in this update
-- Restored the available Owner Android preview project into the separate GitHub branch `eri/owner-android-source-handoff-2026-12-04`.
-- Uploaded and read-back verified the Gradle project files, Android manifest, theme resources, and `MainActivity.java`.
-- Added `.github/workflows/build-owner-apk.yml`, a branch-scoped GitHub Actions workflow using Java 17, Gradle 8.9, Android SDK Platform 35, and Build Tools 35.0.0. It is configured to upload a debug APK artifact when the build completes.
-- Preserved `main`; no merge or production deployment was made.
+## Result
+- Build: SUCCESS (Gradle 8.9, Java 17, Android SDK Platform 35 / Build Tools 35.0.0).
+- APK: `EarnReferIndia-Owner-0.2.2-preview.apk`
+- Package: `in.earnreferindia.owner`
+- Version: `0.2.2-preview` (versionCode 4)
+- Minimum Android SDK: 23
+- File size: 13,900 bytes
+- SHA-256: `9dd5015de46aa1d2b033a947683eafbb94ca877e7b65bca4b2517d6c367c1733`
+- Signature: debug signing verified (APK Signature Schemes v1 and v2).
+- Download URL: https://earnreferindia-apk-downloads-2hkpt308s-earn-refer-india.vercel.app/EarnReferIndia-Owner-0.2.2-preview.apk
+- Vercel deployment: READY (preview deployment; production aliases were not changed).
+- Download verification: HTTP 200; downloaded file size and SHA-256 match the built APK.
 
-## Verification result
-- GitHub read-back: 9 key files verified, including the Owner source and APK workflow; Telegram bridge source also read back successfully.
-- GitHub Actions run lookup for the workflow commit and a subsequent branch commit returned no workflow runs. Therefore no CI build result or APK artifact is available yet.
-- Local build is unavailable in this runtime: Gradle, Android SDK, `sdkmanager`, and `adb` are not installed; outbound DNS/network access to the Gradle distribution host failed.
-- No APK was generated, signed, installed, or device-tested in this update.
+## Scope
+This is an Owner Panel WebView preview wrapper, not a complete native Owner application. It opens the existing Owner Panel over HTTPS and requires internet access. It has not been installed or login-tested on the user's physical Android device. The debug key is not a production release key.
 
-## Scope and release limitations
-- This Owner APK is a preview WebView shell for the existing Owner Panel URL, not a complete native Owner dashboard.
-- Customer and Worker Android editable source is still missing; their APKs cannot be rebuilt from this source pack.
-- The current workflow produces an unsigned debug APK only. A production-signed APK requires the Owner's private keystore and signing credentials to be stored securely as CI secrets; never put them in source code or chat.
-- The branch-specific workflow has been committed but no run has been observed. Treat the APK build as **pending**, not complete.
-
-## Current safe next step
-Enable/authorize GitHub Actions for this repository/branch or run the workflow from the GitHub Actions interface. Once a successful run and artifact are visible, download the APK, verify its SHA-256 and package metadata, then perform an install/login smoke test before delivery.
+Customer and Worker Android APKs remain pending their editable source/build configuration. Do not treat this preview APK as the final signed production release.
