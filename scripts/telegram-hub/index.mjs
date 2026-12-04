@@ -99,7 +99,7 @@ if (command === "check") {
   const [channel, ...words] = args;
   if (!channel || !words.length) throw new Error("Usage: node index.mjs welcome @channel welcome-message");
   const state = readState();
-  if (state.welcomed[channel]) throw new Error("इस चैनल के लिए स्वागत संदेश इस हब से Already sent; दोहराव रोका गया।");
+  if (state.welcomed[channel]) throw new Error("A welcome message was already sent for this channel; duplicate prevented.");
   const result = await sendOnce(channel, words.join(" "), "welcome");
   if (result.status === "Sent") {
     state.welcomed[channel] = { at: new Date().toISOString(), message_id: result.message_id };
@@ -112,7 +112,7 @@ if (command === "check") {
   await broadcast(text);
 } else if (command === "schedule") {
   const text = process.env.AUTO_POST_TEXT;
-  if (!text) throw new Error("AUTO_POST_TEXT खाली है; बिना स्वीकृत सामग्री के स्वचालित प्रकाशन शुरू नहीं होगा।");
+  if (!text) throw new Error("AUTO_POST_TEXT is empty; scheduled posting requires approved content.");
   console.log(`Auto-post scheduler started; interval: ${Number(process.env.AUTO_POST_INTERVAL_MINUTES || 150)} minutes`);
   await broadcast(text, `scheduled-${new Date().toISOString().slice(0, 16)}`);
   setInterval(() => broadcast(text, `scheduled-${new Date().toISOString().slice(0, 16)}`).catch(console.error), INTERVAL_MS);
