@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'in.earnreferindia.owner'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'in.earnreferindia.owner'
+        minSdk 23
+        targetSdk 35
+        versionCode 4
+        versionName '0.2.2-preview'
+    }
+}
