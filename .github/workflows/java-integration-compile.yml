@@ -1,4 +1,4 @@
-name: Java Integration Compile
+name: Java Integration Compile and Smoke Test
 
 on:
   pull_request:
@@ -21,6 +21,10 @@ jobs:
       - name: Compile shared Java modules
         shell: bash
         run: |
-          mkdir -p build/java-classes
+          mkdir -p build/java-classes build/java-test-classes
           find ai-core/src/main/java panel-core/src/main/java integrations/telegram/java -name '*.java' -print0 \
             | xargs -0 javac --release 11 -d build/java-classes
+          find integration-tests/src/test/java -name '*.java' -print0 \
+            | xargs -0 javac --release 11 -cp build/java-classes -d build/java-test-classes
+      - name: Run integration smoke tests
+        run: java -cp build/java-classes:build/java-test-classes in.earnreferindia.IntegrationSmokeTest
