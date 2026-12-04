@@ -57,10 +57,14 @@ public final class AIBackupManager {
         return false;
     }
 
-    private String sha256(byte[] bytes) throws Exception {
-        byte[] digest = MessageDigest.getInstance("SHA-256").digest(bytes);
-        StringBuilder value = new StringBuilder();
-        for (byte item : digest) value.append(String.format("%02x", item));
-        return value.toString();
+    private String sha256(byte[] bytes) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(bytes);
+            StringBuilder value = new StringBuilder();
+            for (byte item : digest) value.append(String.format("%02x", item));
+            return value.toString();
+        } catch (Exception error) {
+            throw new IllegalStateException("SHA-256 is unavailable", error);
+        }
     }
 }
