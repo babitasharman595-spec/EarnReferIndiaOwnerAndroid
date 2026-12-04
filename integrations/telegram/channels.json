@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "channels": [
+    {
+      "key": "official",
+      "chat_id": "@Earn_Refer_India",
+      "purpose": "Official announcements",
+      "status": "identifier_pending_verification"
+    },
+    {
+      "key": "updates",
+      "chat_id": "@EarnReferIndiaUpdates",
+      "purpose": "Product and project updates",
+      "status": "identifier_pending_verification"
+    },
+    {
+      "key": "offers",
+      "chat_id": "@EarnReferIndiaOffers63",
+      "purpose": "Offers and promotions",
+      "status": "identifier_pending_verification"
+    },
+    {
+      "key": "workers",
+      "chat_id": "@EarnReferIndiaWorkers",
+      "purpose": "Worker instructions and opportunities",
+      "status": "identifier_pending_verification"
+    },
+    {
+      "key": "customers_primary",
+      "chat_id": "@EarnReferIndiaCustomers36",
+      "purpose": "Customer updates and support",
+      "status": "identifier_pending_verification"
+    },
+    {
+      "key": "customers_legacy",
+      "chat_id": "@EarnReferIndiaCustomers",
+      "purpose": "Legacy customer channel; verify before use",
+      "status": "identifier_pending_verification"
+    },
+    {
+      "key": "tips",
+      "chat_id": "@ONLINETIPSANDT",
+      "purpose": "Tips and approved cross-posts",
+      "status": "identifier_pending_verification"
+    },
+    {
+      "key": "legacy_unverified",
+      "chat_id": "@EarnReferIndia",
+      "purpose": "Previously configured identifier; verify whether distinct from official channel",
+      "status": "unverified_do_not_autopost"
+    }
+  ],
+  "policy": {
+    "auto_post_default": false,
+    "require_channel_permission_check": true,
+    "prevent_duplicate_posts": true,
+    "private_channels_require_numeric_chat_id": true
+  }
+}
