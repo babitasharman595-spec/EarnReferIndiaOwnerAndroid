@@ -13,13 +13,15 @@ const INTERVAL_MS = Number(process.env.AUTO_POST_INTERVAL_MINUTES || 150) * 60_0
 const channels = (process.env.TELEGRAM_CHANNELS || [
   "@ONLINETIPSANDT",
   "@Earn_Refer_India",
-  "@EarnReferIndia", // Legacy identifier; verify before enabling.
   "@EarnReferIndiaUpdates",
   "@EarnReferIndiaOffers63",
   "@EarnReferIndiaWorkers",
   "@EarnReferIndiaCustomers36",
   "@EarnReferIndiaCustomers"
 ].join(",")).split(",").map(s => s.trim()).filter(Boolean);
+
+const AUTO_POST_ENABLED = process.env.AUTO_POST_ENABLED === "true";
+const ALLOW_BROADCAST = process.env.ALLOW_BROADCAST === "true";
 
 const bots = [
   { name: "EarnReferIndia", token: process.env.EARNREFERINDIA_BOT_TOKEN },
@@ -74,6 +76,7 @@ async function sendOnce(channel, text, key) {
   return { channel, status: "Blocked", reason: lastError };
 }
 async function broadcast(text, key = `post-${Date.now()}`) {
+  if (!ALLOW_BROADCAST) throw new Error("Broadcast is disabled. Owner must explicitly enable ALLOW_BROADCAST=true.");
   const results = [];
   for (const channel of channels) results.push(await sendOnce(channel, text, key));
   console.log(JSON.stringify(results, null, 2));
@@ -111,6 +114,7 @@ if (command === "check") {
   if (!text) throw new Error("Usage: node index.mjs broadcast message");
   await broadcast(text);
 } else if (command === "schedule") {
+  if (!AUTO_POST_ENABLED) throw new Error("Auto-post is disabled. Set AUTO_POST_ENABLED=true only after Owner approval and permission tests.");
   const text = process.env.AUTO_POST_TEXT;
   if (!text) throw new Error("AUTO_POST_TEXT is empty; scheduled posting requires approved content.");
   console.log(`Auto-post scheduler started; interval: ${Number(process.env.AUTO_POST_INTERVAL_MINUTES || 150)} minutes`);
