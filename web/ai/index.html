@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>EarnReferIndia — AI Work Panel</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#e8eef8;background:#0b1220}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:1120px;margin:auto;padding:26px 18px 60px}
+header{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:clamp(26px,4vw,38px);margin:0 0 6px}.sub,.muted{color:#9aabc3}
+.pill{border:1px solid #33445e;border-radius:999px;padding:7px 11px;color:#b8c8df;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:#121d30;border:1px solid #263650;border-radius:16px;padding:18px}
+.card h2{font-size:17px;margin:0 0 8px}.card p{color:#a9b8ce;line-height:1.45;margin:0}
+.section{margin:28px 0 12px;font-size:20px}
+.work{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+@media(max-width:760px){.work{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:#b9c8dc;margin:12px 0 6px}
+select,textarea,input{width:100%;border:1px solid #344760;border-radius:10px;background:#0b1526;color:#eef4ff;padding:12px;font:inherit}
+textarea{min-height:125px;resize:vertical}
+button{border:0;border-radius:10px;padding:12px 16px;background:#3b82f6;color:white;font-weight:650;font-size:14px;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.status{white-space:pre-wrap;background:#0b1526;border:1px solid #344760;border-radius:10px;padding:12px;min-height:80px;color:#c8d6e9;overflow-wrap:anywhere}
+.warn{border-left:3px solid #e7a43b;background:#251e13;padding:13px;border-radius:8px;color:#e9d6b3;margin-top:18px;line-height:1.5}
+ul{padding-left:19px;color:#afbed2;line-height:1.8}
+a{color:#91bcff}
+</style>
+</head>
+<body><main class="wrap">
+<header><div><h1>EarnReferIndia AI Work Panel</h1><div class="sub">Central AI workspace for Owner, Customer and Worker operations</div></div><span class="pill" id="connection">Checking secure session…</span></header>
+<section class="grid" aria-label="AI modules">
+<article class="card"><h2>01–03 · Business Intelligence</h2><p>AI Work Center, daily business report and referral growth analytics.</p></article>
+<article class="card"><h2>04 · Fraud & Duplicate Watch</h2><p>Flag suspicious patterns for Owner review only. No automatic suspension, deletion or rejection.</p></article>
+<article class="card"><h2>05–09 · Support & Reminders</h2><p>Customer and Worker assistants, reminder retries with opt-out, Owner Telegram alerts and multilingual support.</p></article>
+<article class="card"><h2>10–12 · Growth & Audit</h2><p>Campaign/content help, referral link/code assistance and commission audit assistance.</p></article>
+<article class="card"><h2>13–18 · Operations & Safety</h2><p>App health, staff knowledge, task follow-up, budget, privacy/security and feedback analysis.</p></article>
+<article class="card"><h2>19–20 · Retention & Forecast</h2><p>Retention suggestions, re-engagement and business forecasting.</p></article>
+</section>
+<h2 class="section">Submit an AI task</h2>
+<section class="work">
+<article class="card">
+<label for="feature">AI feature</label>
+<select id="feature">
+<option value="daily_business_report">Daily Business Report</option>
+<option value="referral_growth_analytics">Referral Growth Analytics</option>
+<option value="fraud_duplicate_detection">Fraud & Duplicate Review</option>
+<option value="customer_support">Customer Support Assistant</option>
+<option value="worker_help">Worker Help Assistant</option>
+<option value="reminder_engine">Reminder Engine</option>
+<option value="campaign_content">Campaign & Content Assistant</option>
+<option value="referral_link_assistant">Referral Link & Code Assistant</option>
+<option value="commission_audit">Commission Audit Assistant</option>
+<option value="app_health">App Health & Error Assistant</option>
+<option value="retention_suggestions">Retention Suggestions</option>
+<option value="business_forecast">Business Forecast</option>
+</select>
+<label for="prompt">Task details</label>
+<textarea id="prompt" maxlength="6000" placeholder="Describe the report, analysis or support task. Do not enter passwords, OTPs, API keys or bot tokens."></textarea>
+<div class="actions"><button id="submit">Submit AI task</button><span class="muted" id="hint">Secure sign-in is required.</span></div>
+</article>
+<aside class="card"><h2>Task response</h2><div class="status" id="result" role="status" aria-live="polite">No task submitted yet.</div><h2 style="margin-top:18px">Safety controls</h2><ul><li>Server-side role authorization required</li><li>Owner approval for consequential actions</li><li>No automatic account deletion or suspension</li><li>Secrets are never stored in this page</li></ul></aside>
+</section>
+<div class="warn"><strong>Integration status:</strong> This page is the AI panel interface. Live AI execution requires the deployed backend, configured AI provider and the existing authenticated session adapter. The page will fail closed if that secure session is unavailable; it does not create or bypass login.</div>
+<p class="muted"><a href="../index.html">Back to EarnReferIndia Panel Hub</a></p>
+</main>
+<script>
+(async function(){
+ const status=document.getElementById('connection'), submit=document.getElementById('submit'), result=document.getElementById('result');
+ async function getToken(){
+   const auth=window.EarnReferIndiaAuth;
+   if(!auth || typeof auth.getAccessToken!=='function') return null;
+   return await auth.getAccessToken();
+ }
+ let token=null;
+ try { token=await getToken(); } catch(e) {}
+ status.textContent=token?'Secure session detected':'Secure session not connected';
+ status.style.color=token?'#86efac':'#fbbf24';
+ submit.addEventListener('click',async()=>{
+   const prompt=document.getElementById('prompt').value.trim();
+   const feature=document.getElementById('feature').value;
+   if(!prompt){result.textContent='Please enter task details.';return;}
+   submit.disabled=true; result.textContent='Submitting…';
+   try {
+     token=await getToken();
+     if(!token){throw new Error('No trusted sign-in session found. Open this panel from the authenticated EarnReferIndia app after its session adapter is connected.');}
+     const response=await fetch('/api/ai/tasks',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({feature,prompt,source:'ai-work-panel'})});
+     const data=await response.json().catch(()=>({}));
+     if(!response.ok) throw new Error(data.message||data.error||('Request failed: '+response.status));
+     result.textContent=JSON.stringify(data,null,2);
+   } catch(e){result.textContent='AI task not submitted. '+e.message;}
+   finally{submit.disabled=false;}
+ });
+})();
+</script>
+</body></html>
