@@ -2,53 +2,83 @@ package in.earnreferindia.owner;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.webkit.WebChromeClient;
-import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceError;
-import android.webkit.SslErrorHandler;
-import android.net.http.SslError;
-import android.content.Intent;
-import android.net.Uri;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.webkit.WebSettings;
-import android.webkit.CookieManager;
-import android.os.Build;
-import android.view.View;
-import android.widget.FrameLayout;
-import android.widget.ProgressBar;
 import android.graphics.Color;
+import android.view.View;
+import android.webkit.*;
+import android.net.Uri;
+import android.content.Intent;
+import android.widget.*;
 
 public class MainActivity extends Activity {
-    private static final String OWNER_URL = "https://earnreferindia-owner-control-panel.vercel.app/";
-    private static final String[] TRUSTED_HOSTS = {
-        "earnreferindia-owner-control-panel.vercel.app",
-        "earnreferindia-owner-control-panel-e32cyuelb-earn-refer-india.vercel.app"
-    };
-    private WebView webView;
-    private ProgressBar progress;
+    private static final String OWNER = "https://earnreferindia-owner-control-panel.vercel.app/";
+    private static final String CUSTOMER = "https://earnreferindia-customer-portal.vercel.app/";
+    private static final String WORKER = "https://earnreferindia-worker-portal.vercel.app/";
     private FrameLayout root;
-    private boolean mainFrameLoadFailed = false;
+    private WebView web;
+    private ProgressBar progress;
+    private String activeUrl;
 
-    @Override public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
         getWindow().setStatusBarColor(Color.rgb(11,18,32));
         getWindow().setNavigationBarColor(Color.rgb(11,18,32));
+        showHome();
+    }
 
+    private void showHome() {
+        if (web != null) { web.stopLoading(); web.destroy(); web = null; }
+        LinearLayout home = new LinearLayout(this);
+        home.setOrientation(LinearLayout.VERTICAL);
+        home.setGravity(android.view.Gravity.CENTER);
+        home.setPadding(32, 48, 32, 48);
+        home.setBackgroundColor(Color.rgb(11,18,32));
+        TextView title = new TextView(this);
+        title.setText("EarnReferIndia");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(28);
+        title.setGravity(android.view.Gravity.CENTER);
+        home.addView(title, new LinearLayout.LayoutParams(-1, -2));
+        TextView sub = new TextView(this);
+        sub.setText("अपना पैनल चुनें");
+        sub.setTextColor(Color.LTGRAY);
+        sub.setTextSize(16);
+        sub.setGravity(android.view.Gravity.CENTER);
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
+        sp.setMargins(0, 12, 0, 32);
+        home.addView(sub, sp);
+        addPanelButton(home, "OWNER PANEL", OWNER);
+        addPanelButton(home, "CUSTOMER PANEL", CUSTOMER);
+        addPanelButton(home, "WORKER PANEL", WORKER);
         root = new FrameLayout(this);
-        webView = new WebView(this);
+        root.addView(home, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
+    }
+
+    private void addPanelButton(LinearLayout parent, String label, String url) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setTextSize(16);
+        b.setAllCaps(false);
+        b.setOnClickListener(v -> openPanel(url));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.setMargins(0, 8, 0, 8);
+        parent.addView(b, p);
+    }
+
+    private void openPanel(String url) {
+        activeUrl = url;
+        root.removeAllViews();
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        Button home = new Button(this);
+        home.setText("← सभी पैनल");
+        home.setOnClickListener(v -> showHome());
+        page.addView(home, new LinearLayout.LayoutParams(-1, -2));
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
-        progress.setIndeterminate(false);
-        root.addView(webView, new FrameLayout.LayoutParams(-1, -1));
-        FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(-1, 6);
-        root.addView(progress, pp);
-        setContentView(root);
-
-        WebSettings s = webView.getSettings();
+        page.addView(progress, new LinearLayout.LayoutParams(-1, 5));
+        web = new WebView(this);
+        WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setLoadWithOverviewMode(true);
@@ -56,118 +86,43 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        s.setJavaScriptCanOpenWindowsAutomatically(false);
-        s.setSupportMultipleWindows(false);
-        s.setGeolocationEnabled(false);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) s.setSafeBrowsingEnabled(true);
+        if (android.os.Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(true);
         CookieManager.getInstance().setAcceptCookie(true);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false);
-
-        webView.setWebChromeClient(new WebChromeClient() {
-            @Override public void onProgressChanged(WebView view, int newProgress) {
-                progress.setProgress(newProgress);
-                progress.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onProgressChanged(WebView view, int value) {
+                progress.setProgress(value);
+                progress.setVisibility(value >= 100 ? View.GONE : View.VISIBLE);
             }
         });
-        webView.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return routeNavigation(request.getUrl());
-            }
-            @SuppressWarnings("deprecation")
-            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return routeNavigation(Uri.parse(url));
-            }
-            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
-                mainFrameLoadFailed = false;
-                removeLoadError();
-            }
-            @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
-                handler.cancel();
-                mainFrameLoadFailed = true;
-                showLoadError("Secure connection could not be verified. Please try again.");
-            }
-            @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request.isForMainFrame()) {
-                    mainFrameLoadFailed = true;
-                    showLoadError("Owner Panel could not be loaded. Check your internet connection and try again.");
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                Uri u = req.getUrl();
+                if ("https".equalsIgnoreCase(u.getScheme()) && isPanelHost(u.getHost())) return false;
+                if ("https".equalsIgnoreCase(u.getScheme()) || "tel".equalsIgnoreCase(u.getScheme()) || "mailto".equalsIgnoreCase(u.getScheme())) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
                 }
+                return true;
             }
-            @Override public void onPageFinished(WebView view, String url) {
-                if (!mainFrameLoadFailed) removeLoadError();
-            }
+            @Override public void onReceivedSslError(WebView v, SslErrorHandler h, android.net.http.SslError e) { h.cancel(); }
         });
-        boolean restored = savedInstanceState != null && webView.restoreState(savedInstanceState) != null;
-        if (!restored) webView.loadUrl(OWNER_URL);
+        page.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
+        root.addView(page, new FrameLayout.LayoutParams(-1, -1));
+        web.loadUrl(url);
     }
 
-    private boolean routeNavigation(Uri uri) {
-        if (uri == null) return true;
-        String scheme = uri.getScheme();
-        String host = uri.getHost();
-        if ("https".equalsIgnoreCase(scheme) && isTrustedHost(host)) return false;
-        if ("http".equalsIgnoreCase(scheme)) return true;
-        if ("https".equalsIgnoreCase(scheme) || "tel".equalsIgnoreCase(scheme)
-                || "mailto".equalsIgnoreCase(scheme)) {
-            try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
-            catch (Exception ignored) { }
-        }
-        return true;
+    private boolean isPanelHost(String host) {
+        return host != null && (host.equals("earnreferindia-owner-control-panel.vercel.app")
+            || host.equals("earnreferindia-customer-portal.vercel.app")
+            || host.equals("earnreferindia-worker-portal.vercel.app"));
     }
 
-    private boolean isTrustedHost(String host) {
-        if (host == null) return false;
-        for (String trustedHost : TRUSTED_HOSTS) if (trustedHost.equalsIgnoreCase(host)) return true;
-        return false;
-    }
-
-    private void removeLoadError() {
-        if (root == null) return;
-        View existing = root.findViewWithTag("load_error");
-        if (existing != null) root.removeView(existing);
-    }
-
-    private void showLoadError(String message) {
-        if (root == null) return;
-        View existing = root.findViewWithTag("load_error");
-        if (existing != null) root.removeView(existing);
-        LinearLayout panel = new LinearLayout(this);
-        panel.setTag("load_error");
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(48, 48, 48, 48);
-        panel.setBackgroundColor(Color.WHITE);
-        TextView text = new TextView(this);
-        text.setText(message);
-        text.setTextColor(Color.rgb(20, 28, 44));
-        text.setTextSize(16);
-        Button retry = new Button(this);
-        retry.setText("Retry");
-        retry.setOnClickListener(v -> {
-            root.removeView(panel);
-            webView.reload();
-        });
-        panel.addView(text);
-        panel.addView(retry);
-        root.addView(panel, new FrameLayout.LayoutParams(-1, -1));
-    }
-
-    @Override protected void onResume() {
-        super.onResume();
-        if (webView != null) webView.onResume();
-    }
-    @Override protected void onPause() {
-        if (webView != null) webView.onPause();
-        super.onPause();
-    }
-    @Override protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        if (webView != null) webView.saveState(outState);
-    }
     @Override public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
+        if (web != null && web.canGoBack()) web.goBack();
+        else if (web != null) showHome();
         else super.onBackPressed();
     }
-    @Override protected void onDestroy() {
-        if (webView != null) { webView.stopLoading(); webView.destroy(); webView = null; }
-        super.onDestroy();
-    }
+    @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); }
+    @Override protected void onPause() { if (web != null) web.onPause(); super.onPause(); }
+    @Override protected void onDestroy() { if (web != null) { web.stopLoading(); web.destroy(); web = null; } super.onDestroy(); }
 }
