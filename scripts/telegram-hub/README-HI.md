@@ -1,33 +1,40 @@
-# EarnReferIndia — टेलीग्राम बहु-बॉट नियंत्रण
+# EarnReferIndia — Telegram Multi-Bot Hub
 
-यह साझा नियंत्रण फ़ाइल EarnReferIndia बॉट और रोज़ी बॉट को एक ही संदेश-कतार से काम कराती है। प्रत्येक चैनल पर पहले EarnReferIndia बॉट प्रयास करता है; उसकी अनुमति न होने पर रोज़ी बॉट वैकल्पिक रूप से प्रयास करता है। दोनों एक ही संदेश की अलग-अलग प्रतियाँ नहीं भेजते।
+This service coordinates the EarnReferIndia bot and Rosie bot through one controlled message-routing workflow. The primary bot is tried first; the fallback bot is used only when the primary bot cannot post. The hub prevents duplicate copies for the same idempotency key and channel.
 
-## सुरक्षा
-- किसी बॉट की गुप्त कुंजी इस भंडार में न रखें। केवल सर्वर के सुरक्षित पर्यावरण चर में रखें।
-- बॉट को चैनल में व्यवस्थापक बनाकर संदेश प्रकाशित करने की अनुमति देनी होगी।
-- निजी चैनल के लिए पूरा आमंत्रण लिंक पर्याप्त नहीं; बॉट को जोड़ा जाए और सही चैनल पहचान उपलब्ध हो।
-- यह फ़ाइल किसी बॉट को अपने-आप दूसरे बॉट का नियंत्रण नहीं देती। दोनों की कुंजियाँ अधिकृत सर्वर में उपलब्ध होनी चाहिए।
-- स्थानीय स्थिति फ़ाइल दोहराव रोकती है; कई सर्वर चलाने पर साझा स्थायी भंडारण आवश्यक है।
+## Security
 
-## तैयार चैनल सूची
-@ONLINETIPSANDT, @EarnReferIndia, @EarnReferIndiaUpdates, @EarnReferIndiaOffers63, @EarnReferIndiaWorkers, @EarnReferIndiaCustomers36, @EarnReferIndiaCustomers
+- Store bot tokens only in the deployment secret manager.
+- Add each bot to its destination channel and grant the required posting permission.
+- Private channels require a verified numeric chat ID and confirmed bot membership.
+- One bot does not automatically gain control over another bot.
+- Use durable shared storage for deduplication when multiple service instances run.
+- Keep auto-post disabled until channel permissions and content routing are verified.
 
-निजी ग्राहक चैनल, निजी Owner Panel, Personal और Business चैनल तभी जोड़ें जब उनका वास्तविक @username या numeric chat_id और बॉट की सदस्यता उपलब्ध हो। निजी आमंत्रण कड़ी को सार्वजनिक सूची में न डालें।
+## Channel registry
 
-## स्थापना
-Node.js 20 या नया संस्करण आवश्यक है।
+See `integrations/telegram/channels.json` for channel purposes and verification status. The registry includes the official channel `@Earn_Refer_India`, updates, offers, workers, customer channels, and `@ONLINETIPSANDT`. The legacy identifier `@EarnReferIndia` is marked unverified and must not be enabled for auto-posting until its identity is confirmed.
 
-1. `.env.example` की प्रतिलिपि लेकर सुरक्षित सर्वर पर पर्यावरण चर भरें।
-2. `EARNREFERINDIA_BOT_TOKEN` और `ROSIE_BOT_TOKEN` केवल अधिकृत गुप्त-संग्रह में रखें।
-3. `node scripts/telegram-hub/index.mjs check` चलाकर अनुमति जाँचें।
-4. पहले एक नियंत्रित परीक्षण के लिए `post` आदेश चलाएँ।
-5. स्वीकृत सामग्री और अनुमति की पुष्टि के बाद ही `schedule` चलाएँ।
+## Setup
 
-## आदेश
-- `node scripts/telegram-hub/index.mjs check` — बॉट/चैनल अनुमतियाँ जाँचें
-- `node scripts/telegram-hub/index.mjs post @ONLINETIPSANDT "परीक्षण संदेश"` — एक चैनल पर परीक्षण
-- `node scripts/telegram-hub/index.mjs welcome @ONLINETIPSANDT "स्वागत संदेश"` — अलग स्वागत संदेश, हब-स्तर पर एक बार
-- `node scripts/telegram-hub/index.mjs broadcast "स्वीकृत संदेश"` — सूची के सभी चैनलों पर
-- `AUTO_POST_TEXT="स्वीकृत सामग्री" node scripts/telegram-hub/index.mjs schedule` — 150 मिनट के अंतराल पर
+Node.js 20 or newer is required.
 
-ध्यान दें: यह स्क्रिप्ट स्वयं Telegram पर अपलोड नहीं होती। इसे आपके अधिकृत सर्वर/मौजूदा Node.js सेवा में चलाना होगा। केवल GitHub में फ़ाइल रखने से स्वचालित प्रकाशन चालू नहीं होता।
+1. Configure environment variables from `.env.example` in the secure deployment environment.
+2. Add real Telegram-issued tokens as `EARNREFERINDIA_BOT_TOKEN` and `ROSIE_BOT_TOKEN`.
+3. Run `node scripts/telegram-hub/index.mjs check` to verify bot permissions.
+4. Test one approved message in a designated channel.
+5. Enable scheduled posting only after Owner approval and successful permission checks.
+
+## Commands
+
+- `node scripts/telegram-hub/index.mjs check` — inspect bot/channel permissions.
+- `node scripts/telegram-hub/index.mjs post @ONLINETIPSANDT "Test message"` — send one test message.
+- `node scripts/telegram-hub/index.mjs welcome @ONLINETIPSANDT "Welcome"` — send a one-time hub welcome message.
+- `node scripts/telegram-hub/index.mjs broadcast "Approved message"` — send to configured channels.
+- `AUTO_POST_TEXT="Approved content" node scripts/telegram-hub/index.mjs schedule` — start the configured scheduler.
+
+## Response target
+
+The integration contract defines a 30-second acknowledgement target for inbound updates. It does not mean sending unsolicited messages every 30 seconds. Webhook configuration, queue processing, role authorization, and durable idempotency must be implemented and tested before claiming this target is live.
+
+This source file does not connect to Telegram merely by being stored in GitHub. It must be deployed to an authorized server with valid tokens and channel permissions.
