@@ -67,7 +67,7 @@ async function login(){msg("जाँच हो रही है…");const {dat
 async function logout(){await db.auth.signOut();location.reload()}
 async function boot(user){me=user;const p=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();if(p.error||!p.data||p.data.role!==ROLE){await db.auth.signOut();msg("इस पैनल के लिए अनुमति नहीं है।");return}profile=p.data;
 if(ROLE==="worker"){const q=await db.from("workers").select("*").eq("auth_user_id",user.id).maybeSingle();worker=q.data}
-if(ROLE==="customer"){const q=await db.from("customers").select("*").eq("auth_user_id",user.id).maybeSingle();customer=q.data}
+if(ROLE==="customer"){const q=await db.from("customers").select("*").eq("auth_user_id",user.id).maybeSingle();if(q.error||!q.data){await db.auth.signOut();msg("Customer profile link नहीं मिला। कृपया Owner से जाँच करवाएँ।");return}customer=q.data}
 $("login").classList.add("hidden");$("app").classList.remove("hidden");$("userbar").classList.remove("hidden");$("who").textContent=user.email;$("identity").textContent=profile.display_name||user.email;
 const labels=["My Overview","My Profile","My Leads","My Commissions"];active=labels[0];$("tabs").innerHTML=labels.map((x,i)=>'<button class="'+(i===0?'active':'secondary')+'" onclick="show(\''+x+'\',this)">'+x+'</button>').join("");await show(active,$("tabs").firstChild)}
 async function count(table,filters=[]){let q=db.from(table).select("*",{count:"exact",head:true});for(const [k,v] of filters)q=q.eq(k,v);const {count,error}=await q;return error?"—":count}
