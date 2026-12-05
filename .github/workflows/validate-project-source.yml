@@ -1,0 +1,30 @@
+name: Validate EarnReferIndia Source
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - eri/owner-android-source-handoff-2026-12-04
+    paths:
+      - 'panels/**'
+      - 'telegram-bridge/**'
+      - '.github/workflows/validate-project-source.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check panel JavaScript syntax
+        run: |
+          node --check panels/owner/app.mjs
+          node --check panels/customer/app.js
+          node --check panels/worker/app.js
+      - name: Run Telegram bridge unit tests
+        run: node --test telegram-bridge/test/*.test.js
