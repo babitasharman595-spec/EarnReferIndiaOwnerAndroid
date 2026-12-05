@@ -122,3 +122,12 @@ The currently verified source packs do **not** establish a complete editable Cus
 
 ## 7. Delivery integrity
 This register is committed as a project coordination document only. It does not replace the actual JavaScript/Java source files, does not fabricate unavailable Customer/Worker source, and does not authorize production changes. Every implementation item must be backed by source diff, build/test evidence and a read-back verification before it is marked complete.
+
+## 8. Follow-up source hardening — 2026-12-05
+- Updated both the Worker panel HTML snapshot and its extracted JavaScript mirror.
+- Worker access now requires a matching `profiles.role === "worker"` AND a linked Worker row for the authenticated user; a Worker row alone no longer bypasses the profile-role check.
+- Updated both the Customer panel HTML snapshot and its extracted JavaScript mirror.
+- Customer access now requires a linked Customer row; missing/error profile links sign the session out and show a clear message rather than opening an incomplete dashboard.
+- Read-back verification confirmed all four changed files contain the new checks.
+- These are source-branch changes only. No Vercel production deployment or live database change was made.
+- Browser/device authentication tests, real account role checks, and end-to-end panel opening remain pending. Do not mark login fixed until those tests pass.
