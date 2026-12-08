@@ -1,6 +1,6 @@
 # EarnReferIndia — Android Panels and Shared Integration Source
 
-This repository contains the Android WebView shells for the existing Owner, Customer, and Worker web panels, plus shared AI orchestration and secure Telegram integration foundations.
+This repository contains the Android WebView shells for the existing Owner, Customer, and Worker web panels, preserved web-panel source snapshots, and shared AI orchestration and secure Telegram integration foundations.
 
 ## Android debug builds
 
