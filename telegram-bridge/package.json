@@ -1,0 +1,13 @@
+{
+  "name": "earnreferindia-telegram-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Allowlisted two-way text relay between EarnReferIndia and approved partner Telegram chats",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "set-webhook": "node scripts/set-webhook.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

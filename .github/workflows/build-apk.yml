@@ -1,0 +1,53 @@
+name: Build EarnReferIndia Panel APKs
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - eri/owner-android-source-handoff-2026-12-04
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Set up Android SDK 35
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+      - name: Install Android SDK packages
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build Owner, Customer and Worker APKs
+        run: gradle --no-daemon clean assembleOwnerDebug assembleCustomerDebug assembleWorkerDebug
+      - name: Verify package IDs and calculate checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          mkdir -p release
+          for panel in owner customer worker; do
+            APK="app/build/outputs/apk/$panel/debug/app-$panel-debug.apk"
+            test -s "$APK"
+            "$AAPT" dump badging "$APK" | grep -F "package: name='in.earnreferindia.$panel'"
+            cp "$APK" "release/EarnReferIndia-$panel-0.2.4-debug.apk"
+          done
+          (cd release && sha256sum *.apk > SHA256SUMS.txt)
+      - name: Upload three panel APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: EarnReferIndia-Panel-APKs-0.2.4-debug
+          path: release/*
+          if-no-files-found: error
+          retention-days: 14
