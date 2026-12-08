@@ -51,6 +51,17 @@ export default async function handler(req, res) {
       if (typeof prompt !== "string" || prompt.trim().length === 0 || prompt.length > 6000) {
         return res.status(400).json({ error: "invalid_task_prompt" });
       }
+      // Training is deliberately off until the Owner explicitly configures it server-side.
+      if (feature === "staff_training" && process.env.EARNREFER_AI_TRAINING_ENABLED !== "true") {
+        return res.status(403).json({ error: "feature_disabled_by_owner" });
+      }
+      // Enforce the approved safety posture at the gateway boundary, not only in the UI.
+      if (feature === "fraud_duplicate_detection") {
+        body = { ...body, actionMode: "flag_only", ownerApprovalRequired: true };
+      }
+      if (feature === "telegram_owner_alerts") {
+        body = { ...body, deliveryMode: "draft_only", sendEnabled: false };
+      }
     }
   }
 
