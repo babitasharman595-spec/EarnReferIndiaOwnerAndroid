@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - eri/owner-android-source-handoff-2026-12-04
+      - eri/ai-core-build-tests-2026-12-09
 permissions:
   contents: read
 jobs:
@@ -32,6 +33,8 @@ jobs:
           packages: 'platform-tools'
       - name: Install Android SDK packages
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Run shared AI core unit tests and compile module
+        run: gradle --no-daemon :ai-core:test :ai-core:jar
       - name: Build Owner, Customer and Worker APKs
         run: gradle --no-daemon clean assembleOwnerDebug assembleCustomerDebug assembleWorkerDebug
       - name: Verify package IDs and calculate checksums
