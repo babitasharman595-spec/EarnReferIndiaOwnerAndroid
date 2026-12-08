@@ -1,22 +1,31 @@
-# EarnReferIndia Owner Android
+# EarnReferIndia — Android Panels and Shared Integration Source
 
-This is the Android WebView container for the existing EarnReferIndia Owner Control Panel. It does not embed Owner credentials, service-role keys, bot tokens, or other backend secrets.
+This repository contains the Android WebView shells for the existing Owner, Customer, and Worker web panels, plus shared AI orchestration and secure Telegram integration foundations.
 
-## Build
+## Android debug builds
 
-The GitHub Actions workflow at `.github/workflows/build-apk.yml` installs Java 17, Gradle 8.9, Android SDK Platform 35 and Build Tools 35.0.0, then runs `gradle --no-daemon clean assembleDebug`. It verifies the APK package ID and uploads a 14-day debug artifact named `EarnReferIndia-Owner-0.2.3-debug-apk`.
+The GitHub Actions workflow `.github/workflows/build-apk.yml` builds all three Android variants with Java 17, Gradle 8.9, Android SDK 35 and Build Tools 35.0.0:
 
-## App details
+- Owner: `in.earnreferindia.owner` → `https://earnreferindia-owner-control-panel.vercel.app/`
+- Customer: `in.earnreferindia.customer` → `https://earnreferindia-customer-portal.vercel.app/`
+- Worker: `in.earnreferindia.worker` → `https://earnreferindia-worker-portal.vercel.app/`
 
-- Application ID: `in.earnreferindia.owner`
-- Version: `0.2.3-preview` (versionCode 5)
-- Minimum Android: API 23
-- Compile/target SDK: 35
-- Owner panel only; Customer and Worker apps remain separate deliverables.
-- Debug APK only. A production release requires the Owner's private signing keystore and credentials, which are not included.
+Version: `0.2.4-preview` (versionCode 6); minimum Android API 23. The workflow verifies package IDs, calculates SHA-256 checksums, and uploads a 14-day debug artifact. These are preview/debug builds, not production-signed releases.
 
-## Security and release status
+## Security baseline
 
-The WebView must load only the explicitly trusted HTTPS Owner origin. External HTTPS, telephone and email links are routed outside the WebView; cleartext HTTP is blocked; SSL errors are rejected. JavaScript and DOM storage are enabled for the existing web panel, while file/content access, mixed content, pop-ups and third-party cookies are disabled.
+- HTTPS only; cleartext traffic disabled; SSL errors rejected.
+- File/content access and mixed content disabled; third-party cookies disabled.
+- Only the three EarnReferIndia panel origins and explicitly required identity/API hosts are allowed in the WebView.
+- No AI provider keys, Supabase service-role keys, Telegram bot tokens, Owner passwords, or signing keys are embedded in the APK or committed source.
+- Backend authorization and Supabase Row Level Security remain the source of truth for Owner, Worker, and Customer access.
 
-A successful build and device installation are not claimed until the CI run and device test pass.
+## AI and automation status
+
+The shared AI core registers the 20 Owner-approved feature areas and defines server-side provider, task-coordination, audit, and approval boundaries. It is an integration foundation, not proof that a live model provider or all 20 workflows are active. AI execution must remain server-side. Fraud detection may flag only; an Owner must review before any suspend/delete/reject decision. Training/LMS stays disabled until the Owner configures and enables it. Reminders must respect retry limits, quiet hours, opt-out, and audit logging.
+
+Telegram routing and broadcast safeguards are present as source foundations. Posting, scheduled auto-post, and broad broadcast remain disabled until bot tokens, verified chat IDs, admin rights, durable idempotency, and test delivery are confirmed.
+
+## Release gates
+
+Debug compilation and package verification do not prove device installation, live login, end-to-end role isolation, production signing, or production deployment. Those checks must pass before a production release. Never add secrets or private signing material to this repository.
