@@ -39,3 +39,8 @@ test("gateway applies a bounded JSON request parser and prompt length check", ()
   assert.match(api, /sizeLimit: "16kb"/);
   assert.match(api, /prompt\.length > 6000/);
 });
+
+test("Android panel app includes the shared AI core library", () => {
+  const appGradle = readFileSync(new URL("../app/build.gradle", import.meta.url), "utf8");
+  assert.match(appGradle, /implementation project\(':ai-core'\)/);
+});
