@@ -17,7 +17,7 @@ import java.util.StringJoiner;
  * Keep bot tokens on a trusted server; never embed them in Android APKs.
  * Compatible with standard Java runtimes that provide HttpURLConnection.
  */
-public final class TelegramBotClient {
+public final class TelegramBotClient implements PinManager.PinApi {
     private static final int CONNECT_TIMEOUT_MS = (int) Duration.ofSeconds(5).toMillis();
     private static final int READ_TIMEOUT_MS = (int) Duration.ofSeconds(20).toMillis();
     private final String token;
@@ -38,6 +38,21 @@ public final class TelegramBotClient {
             "chat_id", chatId,
             "user_id", userId
         ));
+    }
+
+    public String pinChatMessage(String chatId, int messageId) throws Exception {
+        if (chatId == null || chatId.trim().isEmpty() || messageId <= 0) throw new IllegalArgumentException("Valid chatId and messageId are required.");
+        return call("pinChatMessage", Map.of("chat_id", chatId, "message_id", String.valueOf(messageId)));
+    }
+
+    public String unpinChatMessage(String chatId, int messageId) throws Exception {
+        if (chatId == null || chatId.trim().isEmpty() || messageId <= 0) throw new IllegalArgumentException("Valid chatId and messageId are required.");
+        return call("unpinChatMessage", Map.of("chat_id", chatId, "message_id", String.valueOf(messageId)));
+    }
+
+    public String unpinAllChatMessages(String chatId) throws Exception {
+        if (chatId == null || chatId.trim().isEmpty()) throw new IllegalArgumentException("chatId is required.");
+        return call("unpinAllChatMessages", Map.of("chat_id", chatId));
     }
 
     public String sendMessage(String chatId, String message) throws Exception {
