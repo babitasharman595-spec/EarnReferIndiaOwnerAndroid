@@ -17,9 +17,9 @@ public final class Step5To8SmokeTest {
         PinManager pins = new PinManager(
             actor -> "owner-1".equals(actor),
             new PinManager.PinApi() {
-                public void pinChatMessage(String chat, int id) { pinCalls[0]++; }
-                public void unpinChatMessage(String chat, int id) { pinCalls[0]++; }
-                public void unpinAllChatMessages(String chat) { pinCalls[0]++; }
+                public String pinChatMessage(String chat, int id) { pinCalls[0]++; return "ok"; }
+                public String unpinChatMessage(String chat, int id) { pinCalls[0]++; return "ok"; }
+                public String unpinAllChatMessages(String chat) { pinCalls[0]++; return "ok"; }
             },
             (actor, action, chat, id) -> audit.add(actor + ":" + action + ":" + chat)
         );
