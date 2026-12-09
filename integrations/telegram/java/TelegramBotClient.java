@@ -17,7 +17,7 @@ import java.util.StringJoiner;
  * Keep bot tokens on a trusted server; never embed them in Android APKs.
  * Compatible with standard Java runtimes that provide HttpURLConnection.
  */
-public final class TelegramBotClient {
+public final class TelegramBotClient implements PinManager.PinApi {
     private static final int CONNECT_TIMEOUT_MS = (int) Duration.ofSeconds(5).toMillis();
     private static final int READ_TIMEOUT_MS = (int) Duration.ofSeconds(20).toMillis();
     private final String token;
