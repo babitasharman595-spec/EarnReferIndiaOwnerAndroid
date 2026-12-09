@@ -5,9 +5,9 @@ public final class PinManager {
     public enum Action { PIN, UNPIN, UNPIN_ALL }
     public interface Authorizer { boolean isOwner(String actorId); }
     public interface PinApi {
-        void pinChatMessage(String chatId, int messageId) throws Exception;
-        void unpinChatMessage(String chatId, int messageId) throws Exception;
-        void unpinAllChatMessages(String chatId) throws Exception;
+        String pinChatMessage(String chatId, int messageId) throws Exception;
+        String unpinChatMessage(String chatId, int messageId) throws Exception;
+        String unpinAllChatMessages(String chatId) throws Exception;
     }
     public interface AuditSink { void record(String actorId, String action, String chatId, int messageId); }
 
