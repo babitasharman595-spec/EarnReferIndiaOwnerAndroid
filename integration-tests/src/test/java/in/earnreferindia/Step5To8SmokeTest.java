@@ -29,15 +29,18 @@ public final class Step5To8SmokeTest {
 
         final Map<String, Integer> balances = new HashMap<>();
         final Set<String> referrals = new HashSet<>();
-        ReferralPointsService ledger = new ReferralPointsService(work -> {
-            class Tx implements ReferralPointsService.Transaction {
-                public boolean referralExists(String id) { return referrals.contains(id); }
-                public int balanceOf(String customer) { return balances.getOrDefault(customer, 0); }
-                public void setBalance(String customer, int value) { balances.put(customer, value); }
-                public void appendLedger(String customer, int delta, String type, String ref, String actor, String reason) {}
+        ReferralPointsService ledger = new ReferralPointsService(new ReferralPointsService.Store() {
+            public <T> T transaction(ReferralPointsService.Work<T> work) throws Exception {
+                ReferralPointsService.Transaction tx = new ReferralPointsService.Transaction() {
+                    public boolean referralExists(String id) { return referrals.contains(id); }
+                    public int balanceOf(String customer) { return balances.getOrDefault(customer, 0); }
+                    public void setBalance(String customer, int value) { balances.put(customer, value); }
+                    public void appendLedger(String customer, int delta, String type, String ref, String actor, String reason) {
+                        if ("REFERRAL_EARNED".equals(type)) referrals.add(ref);
+                    }
+                };
+                return work.run(tx);
             }
-            Tx tx = new Tx();
-            return work.run(tx);
         }, actor -> "owner-1".equals(actor));
         check(ledger.recordReferral("ref-1", "customer-1", 10) == ReferralPointsService.Result.RECORDED,
             "First referral should be recorded");
