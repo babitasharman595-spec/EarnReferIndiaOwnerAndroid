@@ -42,26 +42,26 @@ public final class AIFeatureRegistry {
 
     public AIFeatureRegistry() {
         Map<String, FeatureSpec> map = new LinkedHashMap<>();
-        register(map, "AI_WORK_CENTER", "AI Work Center", true, EnumSet.of(AccessRole.OWNER));
-        register(map, "AI_DAILY_BUSINESS_REPORT", "AI Daily Business Report", true, EnumSet.of(AccessRole.OWNER));
-        register(map, "AI_REFERRAL_GROWTH_ANALYTICS", "AI Referral Growth Analytics", true, EnumSet.of(AccessRole.OWNER));
+        register(map, "AI_WORK_CENTER", "AI Work Center", false, EnumSet.of(AccessRole.OWNER));
+        register(map, "AI_DAILY_BUSINESS_REPORT", "AI Daily Business Report", false, EnumSet.of(AccessRole.OWNER));
+        register(map, "AI_REFERRAL_GROWTH_ANALYTICS", "AI Referral Growth Analytics", false, EnumSet.of(AccessRole.OWNER));
         register(map, "AI_FRAUD_DUPLICATE_DETECTION", "AI Fraud and Duplicate Detection", true, EnumSet.of(AccessRole.OWNER));
-        register(map, "AI_CUSTOMER_SUPPORT_ASSISTANT", "AI Customer Support Assistant", true, EnumSet.of(AccessRole.CUSTOMER, AccessRole.OWNER));
-        register(map, "AI_WORKER_HELP_ASSISTANT", "AI Worker Help Assistant", true, EnumSet.of(AccessRole.WORKER, AccessRole.OWNER));
+        register(map, "AI_CUSTOMER_SUPPORT_ASSISTANT", "AI Customer Support Assistant", false, EnumSet.of(AccessRole.CUSTOMER, AccessRole.OWNER));
+        register(map, "AI_WORKER_HELP_ASSISTANT", "AI Worker Help Assistant", false, EnumSet.of(AccessRole.WORKER, AccessRole.OWNER));
         register(map, "AUTOMATED_REMINDER_ENGINE", "Automated Reminder Engine", true, EnumSet.of(AccessRole.OWNER));
         register(map, "TELEGRAM_OWNER_ALERTS", "Telegram Owner Alerts", true, EnumSet.of(AccessRole.OWNER));
-        register(map, "AI_MULTILANGUAGE_SUPPORT", "AI Multilanguage Support", true, EnumSet.of(AccessRole.OWNER, AccessRole.CUSTOMER, AccessRole.WORKER));
+        register(map, "AI_MULTILANGUAGE_SUPPORT", "AI Multilanguage Support", false, EnumSet.of(AccessRole.OWNER, AccessRole.CUSTOMER, AccessRole.WORKER));
         register(map, "AI_CAMPAIGN_CONTENT_ASSISTANT", "AI Campaign and Content Assistant", true, EnumSet.of(AccessRole.OWNER));
-        register(map, "AI_REFERRAL_LINK_CODE_ASSISTANT", "AI Referral Link and Code Assistant", true, EnumSet.of(AccessRole.OWNER, AccessRole.WORKER));
+        register(map, "AI_REFERRAL_LINK_CODE_ASSISTANT", "AI Referral Link and Code Assistant", false, EnumSet.of(AccessRole.OWNER, AccessRole.WORKER));
         register(map, "AI_COMMISSION_AUDIT_ASSISTANT", "AI Commission Audit Assistant", true, EnumSet.of(AccessRole.OWNER));
-        register(map, "AI_APP_HEALTH_ERROR_ASSISTANT", "AI App Health and Error Assistant", true, EnumSet.of(AccessRole.OWNER));
+        register(map, "AI_APP_HEALTH_ERROR_ASSISTANT", "AI App Health and Error Assistant", false, EnumSet.of(AccessRole.OWNER));
         register(map, "AI_STAFF_TRAINING_KB", "AI Staff Training Knowledge Base", true, EnumSet.of(AccessRole.OWNER));
         register(map, "AI_TASK_ASSIGNMENT_FOLLOWUP", "AI Task Assignment and Follow-up", true, EnumSet.of(AccessRole.OWNER));
-        register(map, "AI_COST_BUDGET_DASHBOARD", "AI Cost and Budget Dashboard", true, EnumSet.of(AccessRole.OWNER));
+        register(map, "AI_COST_BUDGET_DASHBOARD", "AI Cost and Budget Dashboard", false, EnumSet.of(AccessRole.OWNER));
         register(map, "AI_PRIVACY_SECURITY_WATCH", "AI Privacy and Security Watch", true, EnumSet.of(AccessRole.OWNER));
-        register(map, "AI_USER_FEEDBACK_ANALYSIS", "AI User Feedback Analysis", true, EnumSet.of(AccessRole.OWNER));
+        register(map, "AI_USER_FEEDBACK_ANALYSIS", "AI User Feedback Analysis", false, EnumSet.of(AccessRole.OWNER));
         register(map, "AI_RETENTION_REENGAGEMENT", "AI Retention and Re-engagement", true, EnumSetOfOwner());
-        register(map, "AI_FORECAST_BUSINESS_PLANNING", "AI Forecast and Business Planning", true, EnumSet.of(AccessRole.OWNER));
+        register(map, "AI_FORECAST_BUSINESS_PLANNING", "AI Forecast and Business Planning", false, EnumSet.of(AccessRole.OWNER));
         features = Collections.unmodifiableMap(map);
     }
 
