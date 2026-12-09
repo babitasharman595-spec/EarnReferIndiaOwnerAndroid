@@ -40,6 +40,21 @@ public final class TelegramBotClient {
         ));
     }
 
+    public String pinChatMessage(String chatId, int messageId) throws Exception {
+        if (chatId == null || chatId.trim().isEmpty() || messageId <= 0) throw new IllegalArgumentException("Valid chatId and messageId are required.");
+        return call("pinChatMessage", Map.of("chat_id", chatId, "message_id", String.valueOf(messageId)));
+    }
+
+    public String unpinChatMessage(String chatId, int messageId) throws Exception {
+        if (chatId == null || chatId.trim().isEmpty() || messageId <= 0) throw new IllegalArgumentException("Valid chatId and messageId are required.");
+        return call("unpinChatMessage", Map.of("chat_id", chatId, "message_id", String.valueOf(messageId)));
+    }
+
+    public String unpinAllChatMessages(String chatId) throws Exception {
+        if (chatId == null || chatId.trim().isEmpty()) throw new IllegalArgumentException("chatId is required.");
+        return call("unpinAllChatMessages", Map.of("chat_id", chatId));
+    }
+
     public String sendMessage(String chatId, String message) throws Exception {
         if (chatId == null || chatId.trim().isEmpty()) {
             throw new IllegalArgumentException("chatId is required.");
