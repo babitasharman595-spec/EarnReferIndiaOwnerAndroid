@@ -1,0 +1,44 @@
+{
+  "workspace": "EarnReferIndia Central AI Staff Workspace",
+  "version": "1.0.0",
+  "status": "SOURCE_REGISTERED_RUNTIME_PROVIDER_PENDING",
+  "preserveExistingProject": true,
+  "sourcePanels": [
+    {
+      "panel": "Owner",
+      "source": ["panels/owner/index.html", "panels/owner/app.mjs"],
+      "responsibility": "Owner control, approvals, AI oversight"
+    },
+    {
+      "panel": "Customer",
+      "source": ["panels/customer/index.html", "panels/customer/app.js"],
+      "responsibility": "Customer registration, referrals, support"
+    },
+    {
+      "panel": "Worker",
+      "source": ["panels/worker/index.html", "panels/worker/app.js"],
+      "responsibility": "Worker tasks, referrals, help"
+    }
+  ],
+  "sharedAI": {
+    "registry": "ai-core/src/main/java/in/earnreferindia/ai/AIStaffRegistry.java",
+    "coordinator": "ai-core/src/main/java/in/earnreferindia/ai/AIWorkCoordinator.java",
+    "taskUI": "web/ai/index.html",
+    "gateway": "api/ai/[...path].js",
+    "approvedStaffCount": 20,
+    "providerRuntime": "PENDING_CONFIGURATION",
+    "requiredServerEnvironment": ["EARNREFER_AI_BACKEND_URL"],
+    "neverStoreSecretsInSource": true
+  },
+  "guardrails": {
+    "fraudDetection": "FLAG_ONLY_OWNER_REVIEW_REQUIRED",
+    "telegramAlerts": "DRAFT_ONLY_UNTIL_OWNER_CONFIGURATION",
+    "training": "INACTIVE_UNTIL_OWNER_ENABLES_AND_PRIVACY_RETENTION_APPROVED",
+    "destructiveActions": "OWNER_APPROVAL_REQUIRED",
+    "productionDeployment": "NOT_AUTHORIZED_BY_THIS_CHANGE"
+  },
+  "sourceArchives": [
+    "EarnReferIndia_Consolidated_Handoff_2026-12-08(2).zip",
+    "EarnReferIndia_Recovered_Source_and_Three_APKs_2026-12-09.zip"
+  ]
+}

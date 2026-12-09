@@ -1,0 +1,28 @@
+name: Validate EarnReferIndia AI Staff Workspace
+on:
+  push:
+    branches:
+      - eri/ai-staff-workspace-2026-12-09
+  pull_request:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  ai-staff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout existing project source
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Test AI staff roster and safety gates
+        run: gradle --no-daemon :ai-core:test :ai-core:jar
