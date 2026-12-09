@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [telegram-multi-bot-hub-2026-12-04]
+    branches: [telegram-multi-bot-hub-2026-12-04, eri/steps-5-8-pin-referral-security-2026-12-09]
   workflow_dispatch:
 
 jobs:
@@ -27,4 +27,6 @@ jobs:
           find integration-tests/src/test/java -name '*.java' -print0 \
             | xargs -0 javac --release 11 -cp build/java-classes -d build/java-test-classes
       - name: Run integration smoke tests
-        run: java -cp build/java-classes:build/java-test-classes in.earnreferindia.IntegrationSmokeTest
+        run: |
+          java -cp build/java-classes:build/java-test-classes in.earnreferindia.IntegrationSmokeTest
+          java -cp build/java-classes:build/java-test-classes in.earnreferindia.Step5To8SmokeTest
