@@ -3,6 +3,7 @@ on:
   pull_request:
     branches:
       - main
+      - eri/final-integrated-project-2026-12-10
   workflow_dispatch:
   push:
     branches:
