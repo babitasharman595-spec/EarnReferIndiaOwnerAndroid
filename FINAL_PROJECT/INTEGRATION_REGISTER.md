@@ -1,0 +1,59 @@
+# EarnReferIndia — Unified Integration Register
+**Date:** 2026-12-10  
+**Branch:** eri/final-integrated-project-2026-12-10  
+**Purpose:** Single index for current work, source branches, known gaps, test gates and future additions.
+
+## 1. Current repository baseline
+Main SHA inspected at project start: 853ccbf07baf5b12abaacbe16b7abf96cce12216. Existing project history includes merged Owner Android source handoff and Telegram hub foundations. Current work is split across open PRs/branches and must be reconciled before integration; no claim is made that all branches are already combined.
+
+## 2. Existing workstreams to reconcile
+| Workstream | Existing PR / branch | Integration treatment |
+|---|---|---|
+| AI Core models and Java module | PR #12, eri/ai-core-request-response-task-2026-12-10 | Reconcile module and tests; fix runtime enable/disable defect before use |
+| AI Core build tests | PR #5, eri/ai-core-build-tests-2026-12-09 | Compare with #12; avoid duplicate module/build configuration |
+| AI Staff workspace | PR #6, eri/ai-staff-workspace-2026-12-09 | Integrate registry/manifest after role and provider boundaries reviewed |
+| Owner delete/restore UI | PR #15, feat/owner-customer-worker-delete-restore-ui-2026-12-10 | Integrate only after RPC contracts and deleted-profile propagation tests |
+| Deleted-profile portal guards | PR #10, fix/soft-delete-portal-guards-2026-12-09 | Preserve; test Customer/Worker guards and all list/search surfaces |
+| Telegram steps 5–8 | PR #7, eri/steps-5-8-pin-referral-security-2026-12-09 | Reconcile with merged Telegram hub and webhook; no public send |
+| Telegram Step 5 controls | PR #9, telegram-step-five-controls | Check overlap with #7; preserve webhook and owner-only controls |
+| Company device/AI operations design | PR #11, eri/company-device-ai-ops-design-2026-12-09 | Design reference only; device enrollment and paid MDM remain out of scope |
+| Project status evidence | PR #14, reports/verified-project-status-2026-12-10 | Retain as dated evidence, do not treat report as implementation |
+
+PR branches are separate proposals. Their code must be compared and merged in a controlled order; do not assume they share one parent or are conflict-free.
+
+## 3. Critical known implementation gap
+AI feature registration currently marks all features default-disabled. The coordinator's enable operation must update an explicit runtime enabled-state set; execution must consult that state while still enforcing role allow-lists and Owner approval. Add tests for default-off, Owner enable, Owner disable, unauthorized settings change, role denial, approval denial, and fraud flag-only. Do not wire live provider execution until trusted backend identity and server-side provider configuration are available.
+
+## 4. Baseline status — evidence categories
+**Previously verified in repository/CI records:** shared Java compilation and debug APK build workflows have passed on earlier commits; an APK artifact ZIP contained Owner, Customer and Worker debug APKs with matching SHA-256 manifest.
+
+**Not thereby verified:** installation on a physical device, successful authenticated login, end-to-end backend persistence, role isolation against real authenticated sessions, deleted-record disappearance from every UI, production notification delivery, live AI provider operation, or production readiness.
+
+## 5. Required integration order
+1. Preserve main and all historical branches; integrate only in this final integration branch.
+2. Inventory full tree and identify source-of-truth versions for every module.
+3. Reconcile existing PR branches one at a time; resolve duplicate/overlapping files before combining.
+4. Stabilize shared contracts: identity, roles, errors, API DTOs, audit, feature state, referral and commission ledger.
+5. Integrate Owner, Customer and Worker panel source against those contracts.
+6. Integrate Telegram and notification adapters with disabled-by-default sending.
+7. Integrate cloud adapters only after read-only schema/configuration review and required Owner authorization.
+8. Run unit, contract, integration, security and build tests.
+9. Build all three debug APKs; verify package IDs and checksums; install and test on an authorized device.
+10. Produce one release-readiness report and request Owner approval before merge to main or production deployment.
+
+## 6. Acceptance gates
+- [ ] One canonical source tree; no duplicate/conflicting module definitions.
+- [ ] Java/Gradle build and all module tests pass.
+- [ ] Owner/Customer/Worker role matrix passes.
+- [ ] Owner scoped soft-delete/restore passes; deleted rows absent from all ordinary views.
+- [ ] Referral and commission ledger tests pass with synthetic data.
+- [ ] Reminder retry/opt-out tests pass.
+- [ ] AI runtime enable/disable and approval tests pass.
+- [ ] Fraud remains flag-only.
+- [ ] Telegram routing/webhook tests pass; sending remains disabled until approved.
+- [ ] No secrets in repository or APK.
+- [ ] Three APKs build, checksums verify, device installation and login are tested.
+- [ ] Cloud/production changes remain gated by explicit Owner approval.
+
+## 7. Pending additions queue
+New ideas are recorded here first and do not interrupt the committed integration sequence: Personal AI Teacher, configurable 15-day worker training, expanded AI specialist agents, company-device workflows, and further reporting/automation. Previously approved requirements remain in the master project register; implementation is staged by dependency and safety.
