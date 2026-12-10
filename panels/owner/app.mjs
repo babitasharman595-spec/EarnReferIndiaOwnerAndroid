@@ -141,7 +141,7 @@ recoveryRequestForm.addEventListener('submit',async e=>{
  }catch(err){
   const message=err.message||'Reset Link नहीं भेजा जा सका।';
   recoveryMessage.className='err';recoveryMessage.textContent=message;
-  const wait=message.match(/(\\d+)\\s*seconds?/i);
+  const wait=message.match(/(\d+)\s*seconds?/i);
   if(wait)startRecoveryCooldown(Number(wait[1])+2);else{b.disabled=false;b.textContent='Resend Reset Link';}
  }
 });
