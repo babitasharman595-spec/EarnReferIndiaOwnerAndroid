@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10243b"><title>EarnReferIndia · Pilot A Preview</title>
+<style>
+:root{--bg:#f3f6fb;--ink:#18263a;--muted:#64748b;--navy:#10243b;--line:#dce4ef;--green:#13795b;--amber:#8a5a00;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:white;padding:16px max(16px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header small{display:block;color:#c5d2e3;margin-top:3px}.tag{font-size:12px;border:1px solid #91a6c0;border-radius:30px;padding:5px 9px}
+main{max-width:1080px;margin:22px auto;padding:0 14px}.notice{background:#fff8e8;border:1px solid #efd99e;padding:12px 14px;border-radius:12px;color:#624b16;line-height:1.5}
+nav{display:flex;gap:7px;overflow:auto;margin:16px 0}nav button,button{border:0;border-radius:9px;padding:10px 13px;background:#dce7f4;color:#17304d;font:inherit;font-weight:650;cursor:pointer}nav button.active,button.primary{background:var(--navy);color:white}button.good{background:#d8f0e7;color:#115c45}button:disabled{opacity:.5;cursor:not-allowed}
+.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.metric{background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:13px}.metric b{display:block;font-size:24px;margin-top:5px}
+h1{font-size:25px;margin:8px 0}h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:0 0 7px}.muted,small{color:var(--muted)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pill{display:inline-block;border-radius:20px;padding:3px 9px;background:#e9eef5;font-size:12px}.pill.ok{background:#d8f0e7;color:#115c45}.pill.wait{background:#fff0c9;color:#704b00}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:10px;font:inherit;background:white;color:var(--ink)}.field{max-width:420px}.task{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0}.task p{margin:6px 0;color:var(--muted)}.bar{height:8px;background:#e7edf5;border-radius:10px;overflow:hidden;margin:8px 0}.bar span{display:block;height:100%;background:#269875;width:0}
+footer{color:var(--muted);font-size:12px;padding:20px 4px}
+@media(max-width:560px){header{align-items:flex-start}h1{font-size:22px}}
+</style></head>
+<body>
+<header><div><strong>EarnReferIndia</strong><small>छोटा पायलट · सीखें → अभ्यास करें → काम करें</small></div><span class="tag">DEMO · TEST DATA ONLY</span></header>
+<main>
+<div class="notice"><b>महत्वपूर्ण:</b> यह क्लिक करके जाँचने वाला Preview है। इसमें कोई असली Worker, Customer, कंपनी, सर्वर, Telegram या Supabase जुड़ा नहीं है। बदलाव केवल इस पेज की अस्थायी demo स्थिति में दिखते हैं।</div>
+<h1>पहले पाँच लोगों का कार्य-पायलट</h1>
+<p class="muted">हर व्यक्ति का समय अलग है। अवसर का मिलान क्षेत्र, कौशल और उपलब्ध समय से होगा—ऑनलाइन रहने के समय से काम का अनुमान नहीं लगाया जाएगा।</p>
+<nav><button class="active" data-tab="match">काम मिलान</button><button data-tab="learn">सीखना और टेस्ट</button><button data-tab="tasks">कार्य रिकॉर्ड</button><button data-tab="owner">Owner रिपोर्ट</button></nav>
+
+<section id="match" class="panel active">
+<div class="grid">
+<div class="card"><h2>काम खोजें</h2><label>क्षेत्र</label><select id="area"><option>पुणे ग्रामीण</option><option>मुंबई उपनगर</option><option>नासिक</option><option>सातारा</option></select><label>काम का प्रकार</label><select id="skill"><option value="packing">पैकिंग / छँटाई</option><option value="digital">डिजिटल सहायता</option><option value="delivery">स्थानीय डिलीवरी</option></select><label>कितना समय उपलब्ध?</label><select id="hours"><option value="2">2 घंटे</option><option value="4">4 घंटे</option><option value="8">8 घंटे</option><option value="16">लचीला / 16 घंटे तक</option></select><button class="primary" id="find">मिलते-जुलते अवसर दिखाएँ</button></div>
+<div class="card"><h2>डेमो Worker</h2><div id="workers"></div></div>
+</div><div class="card"><h2>क्षेत्र में उपलब्ध डेमो अवसर</h2><div id="opportunities"></div></div>
+</section>
+
+<section id="learn" class="panel">
+<div class="card"><h2>चार घंटे का सीखने–काम का नमूना</h2><p class="muted">यह समय-सारणी उदाहरण है, अनिवार्य शिफ्ट नहीं। व्यक्ति अपनी जिम्मेदारियों के अनुसार छोटे सत्रों में भी कर सकता है।</p>
+<div class="grid"><div class="metric"><b>2 घंटे तक</b>YouTube / चुना हुआ पाठ</div><div class="metric"><b>15 मिनट</b>समझ का छोटा टेस्ट</div><div class="metric"><b>45 मिनट</b>हाथ से अभ्यास</div><div class="metric"><b>1 घंटा</b>काम / परिणाम की समीक्षा</div></div>
+<label class="field">सीखने का विषय</label><select id="lesson"><option>सुरक्षित पैकिंग और गुणवत्ता जाँच</option><option>मोबाइल से डिजिटल फॉर्म भरना</option><option>ग्राहक से काम की जानकारी लेना</option></select>
+<label class="field">सीखने का स्रोत लिंक (डेमो)</label><input class="field" id="lessonUrl" placeholder="विश्वसनीय YouTube पाठ का लिंक">
+<button class="primary" id="startLesson">पाठ शुरू करें</button><p id="lessonState" class="muted">अभी कोई पाठ शुरू नहीं हुआ।</p>
+<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+<h3>सीखने के बाद टेस्ट</h3><p>सवाल: काम शुरू करने से पहले पैकिंग/डिजिटल कार्य में सबसे पहले क्या करना चाहिए?</p><select id="answer"><option value="">उत्तर चुनें</option><option value="a">निर्देश और सुरक्षा/गुणवत्ता जाँच समझना</option><option value="b">बिना जाँचे काम भेज देना</option><option value="c">दूसरे व्यक्ति का पासवर्ड माँगना</option></select><button id="test" class="good">उत्तर जाँचें</button><p id="testResult" aria-live="polite"></p></div>
+</section>
+
+<section id="tasks" class="panel">
+<div class="card"><h2>काम का पारदर्शी रिकॉर्ड</h2><p class="muted">फोन खुला रहने या वीडियो देखने को काम का प्रमाण नहीं माना जाएगा।</p>
+<label class="field">डेमो काम</label><select id="taskSelect"><option>स्थानीय पैकिंग गुणवत्ता जाँच</option><option>कस्टमर की आवश्यकता दर्ज करना</option><option>डिजिटल फॉर्म में सहायता</option></select>
+<div class="row"><button class="primary" id="startTask">काम शुरू</button><button id="pauseTask">रोकें / Pause</button><button class="good" id="finishTask">काम पूरा</button></div>
+<label class="field">काम का नोट / बाधा</label><textarea id="taskNote" rows="2" placeholder="क्या किया, कहाँ मदद चाहिए?"></textarea>
+<label class="field">फोटो प्रमाण (केवल इस डेमो में चयन; कहीं अपलोड नहीं होगा)</label><input class="field" id="proof" type="file" accept="image/*"><p class="muted" id="proofName">कोई फोटो नहीं चुनी गई।</p>
+<div id="taskState" class="pill wait">अभी काम शुरू नहीं हुआ</div><div id="taskLog"></div></div>
+</section>
+
+<section id="owner" class="panel">
+<div class="grid"><div class="metric">डेमो Worker<b>5</b></div><div class="metric">मिलान योग्य अवसर<b id="matchCount">0</b></div><div class="metric">सीखने का टेस्ट<b id="testCount">बाकी</b></div><div class="metric">कार्य स्थिति<b id="ownerTask">शुरू नहीं</b></div></div>
+<div class="card"><h2>Owner के लिए निर्णय संकेत</h2><ul><li>व्यक्ति ने उपलब्ध समय और कौशल बताया है।</li><li>टेस्ट और हाथ से किया अभ्यास देखा गया है।</li><li>काम का परिणाम/गुणवत्ता किसी इंसान ने जाँची है।</li><li>क्षेत्र, कंपनी, भुगतान और सुरक्षा की शर्तें अलग से सत्यापित करनी हैं।</li></ul><p class="muted">यह Preview किसी को अपने-आप चयनित, अस्वीकृत या भुगतान योग्य घोषित नहीं करता।</p></div>
+</section>
+<footer>EarnReferIndia Pilot A · स्थानीय डेमो डेटा · कोई बैकएंड/लाइव डेटा/फोन नियंत्रण नहीं · वास्तविक उपयोग से पहले सुरक्षा, सहमति, बैकअप और Owner स्वीकृति आवश्यक।</footer>
+</main>
+<script>
+const people=[
+{name:"Worker A",area:"पुणे ग्रामीण",skill:"packing",time:"सुबह 6–8",hours:2,detail:"खेती के बाद उपलब्ध"},
+{name:"Worker B",area:"मुंबई उपनगर",skill:"digital",time:"दोपहर 1–5",hours:4,detail:"घर से डिजिटल सहायता"},
+{name:"Worker C",area:"नासिक",skill:"packing",time:"रात 8–12",hours:4,detail:"नाइट ड्यूटी के बाद"},
+{name:"Worker D",area:"सातारा",skill:"delivery",time:"दोपहर 2–6",hours:4,detail:"ऑटो चलाने के बीच"},
+{name:"Worker E",area:"पुणे ग्रामीण",skill:"packing",time:"लचीला",hours:8,detail:"समूह काम में रुचि"}
+];
+const jobs=[
+{area:"पुणे ग्रामीण",skill:"packing",title:"स्थानीय निर्माता: पैकिंग/छँटाई का संभावित काम",group:"10 लोगों का समूह संभव",status:"डेमो—कंपनी की पुष्टि बाकी"},
+{area:"मुंबई उपनगर",skill:"digital",title:"स्थानीय दुकान: उत्पाद सूची डिजिटल करना",group:"2–4 घंटे के छोटे सत्र",status:"डेमो—मांग की पुष्टि बाकी"},
+{area:"नासिक",skill:"packing",title:"कृषि उत्पाद की पैकिंग गुणवत्ता जाँच",group:"स्थानीय हब पर काम",status:"डेमो—लागत/भुगतान जाँचना बाकी"},
+{area:"सातारा",skill:"delivery",title:"स्थानीय पिकअप और डिलीवरी सहायता",group:"समय के अनुसार छोटे रूट",status:"डेमो—रूट/भाड़ा जाँचना बाकी"}
+];
+let matched=0,testPassed=false,task="अभी काम शुरू नहीं हुआ",log=[];
+const $=id=>document.getElementById(id);
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab))}));
+$("workers").innerHTML=people.map(p=>'<div class="task"><b>'+p.name+'</b> · '+p.area+'<p>'+p.time+' · '+p.hours+' घंटे · '+p.detail+'</p></div>').join("");
+function match(){const a=$("area").value,s=$("skill").value,h=+$("hours").value;const found=people.filter(p=>p.area===a&&p.skill===s&&p.hours>=Math.min(h,4));matched=found.length;$("matchCount").textContent=matched;$("opportunities").innerHTML=jobs.filter(j=>j.area===a&&j.skill===s).map(j=>'<div class="task"><b>'+j.title+'</b><p>'+j.group+'</p><span class="pill wait">'+j.status+'</span></div>').join("")||'<p class="muted">इस फिल्टर में अभी डेमो अवसर नहीं है। क्षेत्र/काम बदलकर देखें।</p>';$("workers").innerHTML=found.length?found.map(p=>'<div class="task"><b>'+p.name+'</b><p>'+p.time+' · '+p.detail+'</p><span class="pill ok">समय/कौशल मेल</span></div>').join(""):'<p class="muted">अभी इस फिल्टर से मेल नहीं मिला।</p>'}
+$("find").onclick=match;match();
+$("startLesson").onclick=()=>{$("lessonState").textContent="डेमो पाठ चुना गया: "+$("lesson").value+". वास्तविक YouTube वीडियो अभी जोड़ा नहीं गया है।";};
+$("test").onclick=()=>{testPassed=$("answer").value==="a";$("testResult").textContent=testPassed?"सही उत्तर। अब हाथ से अभ्यास और मानव समीक्षा बाकी है।":"अभी सही नहीं। निर्देश दोबारा पढ़ें और फिर कोशिश करें।";$("testCount").textContent=testPassed?"पास (डेमो)":"फिर कोशिश";};
+function updateTask(s){task=s;$("taskState").textContent=s;$("ownerTask").textContent=s;log.unshift(new Date().toLocaleTimeString("hi-IN")+" · "+s+" · "+($("taskNote").value.trim()||"नोट नहीं"));$("taskLog").innerHTML=log.map(x=>'<p class="muted">'+x+'</p>').join("");}
+$("startTask").onclick=()=>updateTask("काम शुरू (डेमो)");$("pauseTask").onclick=()=>updateTask("Pause (डेमो)");$("finishTask").onclick=()=>updateTask("पूरा—मानव समीक्षा बाकी (डेमो)");
+$("proof").onchange=()=>{$("proofName").textContent=$("proof").files[0]?"चुनी गई: "+$("proof").files[0].name+" · इस पेज से कहीं भेजी नहीं जाएगी।":"कोई फोटो नहीं चुनी गई।";};
+</script></body></html>
