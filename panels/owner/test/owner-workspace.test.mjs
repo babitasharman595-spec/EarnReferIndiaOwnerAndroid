@@ -39,3 +39,10 @@ test('Owner email convenience never persists password and role gates remain', ()
   assert.match(script, /p\?\.role!=='owner'/);
   assert.match(script, /persistSession:true/);
 });
+
+test('AI proxy maps the Owner task endpoint to the approved backend route', async () => {
+  const proxy = await readFile(new URL('../../../api/ai/[...path].js', import.meta.url), 'utf8');
+  assert.match(proxy, /requestedPath/);
+  assert.match(proxy, /"\/v1\/ai"\s*\+/);
+  assert.match(proxy, /path\.startsWith\("\/v1\/ai\/"\)/);
+});
