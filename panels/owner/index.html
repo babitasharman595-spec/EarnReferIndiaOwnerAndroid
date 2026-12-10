@@ -29,6 +29,8 @@ h1 { font-size: clamp(24px, 5vw, 34px); margin: 6px 0px; }
 .login { max-width: 440px; margin: 28px auto; }
 
 label { display: block; margin: 12px 0px 6px; color: rgb(196, 210, 229); font-size: 13px; }
+.remember { display: flex; align-items: center; gap: 9px; margin-top: 12px; color: var(--muted); font-size: 13px; }
+.remember input { width: auto; margin: 0; accent-color: var(--accent); }
 
 input, textarea, select { width: 100%; background: rgb(11, 20, 36); border: 1px solid rgb(52, 71, 97); border-radius: 10px; padding: 12px; color: rgb(255, 255, 255); font: inherit; outline: none; }
 
@@ -100,7 +102,7 @@ a { color: var(--blue); }</style>
 <main>
 <section id="login" class="card login">
 <div class="eyebrow">Central management</div><h1>Owner Login</h1><p class="muted">अपने EarnReferIndia Owner खाते से लॉगिन करें।</p>
-<form id="loginForm"><label for="email">Owner Email</label><input id="email" type="email" autocomplete="username" required=""><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required=""><button id="loginBtn" class="full" type="submit">Secure Login</button></form>
+<form id="loginForm"><label for="email">Owner Email</label><input id="email" type="email" autocomplete="username" required=""><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required=""><label class="remember"><input id="rememberOwnerEmail" type="checkbox"> इस डिवाइस पर Owner Email याद रखें (Password नहीं)</label><button id="loginBtn" class="full" type="submit">Secure Login</button></form>
 <p style="margin:10px 0 0"><a href="#" id="forgotPassword">Forgot password? / पासवर्ड रीसेट करें</a></p>
 <section id="recoveryBox" class="hidden" style="margin-top:16px"><h2 style="font-size:20px">Owner Password Reset</h2><p class="muted">अपने Owner Email पर Reset Link भेजें। लिंक खोलकर नया Password सेट करें।</p>
 <form id="recoveryRequestForm"><label for="recoveryEmail">Owner Email</label><input id="recoveryEmail" type="email" autocomplete="username" required><button id="recoverySendBtn" class="full" type="submit">Send Reset Link</button></form>
@@ -225,6 +227,20 @@ recoverySetForm.addEventListener('submit',async e=>{
 });
 if(location.hash.includes('type=recovery'))recoveryView('set');
 
+// Remember only the Owner email when the Owner explicitly opts in; never store the password.
+try {
+ const rememberedOwnerEmail=localStorage.getItem('eri-owner-email');
+ if(rememberedOwnerEmail){$('email').value=rememberedOwnerEmail;$('rememberOwnerEmail').checked=true;}
+} catch (_) {}
+$('rememberOwnerEmail').addEventListener('change',()=>{
+ try {
+  if($('rememberOwnerEmail').checked){localStorage.setItem('eri-owner-email',$('email').value.trim());}
+  else {localStorage.removeItem('eri-owner-email');}
+ } catch (_) {}
+});
+$('email').addEventListener('change',()=>{
+ try {if($('rememberOwnerEmail').checked){localStorage.setItem('eri-owner-email',$('email').value.trim());}} catch (_) {}
+});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';$('loginBtn').disabled=true;$('loginBtn').textContent='Checking…';
  try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await enter(data.user)}catch(err){$('loginError').textContent=err.message||'Login failed'}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Secure Login'}});
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
