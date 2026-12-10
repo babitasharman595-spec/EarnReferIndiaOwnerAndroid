@@ -116,11 +116,34 @@ function recoveryView(mode){
 }
 $('forgotPassword').addEventListener('click',e=>{e.preventDefault();$('recoveryEmail').value=$('email').value.trim();recoveryView('request')});
 $('backToLogin').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);recoveryView('login')});
+let recoveryCooldownUntil=0,recoveryCooldownTimer=null;
+function startRecoveryCooldown(seconds=60){
+ recoveryCooldownUntil=Date.now()+Math.max(1,seconds)*1000;
+ const b=$('recoverySendBtn');
+ if(recoveryCooldownTimer)clearInterval(recoveryCooldownTimer);
+ const tick=()=>{
+  const left=Math.max(0,Math.ceil((recoveryCooldownUntil-Date.now())/1000));
+  if(left>0){b.disabled=true;b.textContent='Resend in '+left+'s';}
+  else{b.disabled=false;b.textContent='Resend Reset Link';clearInterval(recoveryCooldownTimer);recoveryCooldownTimer=null;}
+ };
+ tick();recoveryCooldownTimer=window.setInterval(tick,1000);
+}
 recoveryRequestForm.addEventListener('submit',async e=>{
- e.preventDefault();const b=$('recoverySendBtn');b.disabled=true;b.textContent='Sending…';recoveryMessage.className='';
- try{const {error}=await sb.auth.resetPasswordForEmail($('recoveryEmail').value.trim(),{redirectTo:location.origin+location.pathname});if(error)throw error;
- recoveryMessage.className='success';recoveryMessage.textContent='यदि यह Owner Email मान्य है, तो Reset Link भेज दिया गया है। Inbox और Spam जाँचें。';
- }catch(err){recoveryMessage.className='err';recoveryMessage.textContent=err.message||'Reset Link नहीं भेजा जा सका।'}finally{b.disabled=false;b.textContent='Send Reset Link'}
+ e.preventDefault();const b=$('recoverySendBtn');if(Date.now()<recoveryCooldownUntil)return;
+ b.disabled=true;b.textContent='Sending…';recoveryMessage.className='';
+ try{
+  const redirectTo=(location.hostname==='localhost'||location.hostname==='127.0.0.1')
+   ?'https://earnreferindia-owner-control-panel-6smir1l4y-earn-refer-india.vercel.app/'
+   :location.origin+location.pathname;
+  const {error}=await sb.auth.resetPasswordForEmail($('recoveryEmail').value.trim(),{redirectTo});if(error)throw error;
+  recoveryMessage.className='success';recoveryMessage.textContent='Password Reset Link भेज दिया गया है। Inbox और Spam जाँचें। 60 सेकंड बाद जरूरत हो तो दोबारा भेजें।';
+  startRecoveryCooldown(60);
+ }catch(err){
+  const message=err.message||'Reset Link नहीं भेजा जा सका।';
+  recoveryMessage.className='err';recoveryMessage.textContent=message;
+  const wait=message.match(/(\\d+)\\s*seconds?/i);
+  if(wait)startRecoveryCooldown(Number(wait[1])+2);else{b.disabled=false;b.textContent='Resend Reset Link';}
+ }
 });
 recoverySetForm.addEventListener('submit',async e=>{
  e.preventDefault();const p=$('newOwnerPassword').value,c=$('confirmOwnerPassword').value,b=$('saveOwnerPassword');
