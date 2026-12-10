@@ -170,3 +170,39 @@ D. Verify Telegram notifications privately; keep public channel auto-posting OFF
 E. Obtain Owner approval before purchasing/issuing devices, creating external accounts, sending outreach, sharing personal data, or starting paid/logistics commitments.
 
 This section records the Owner's approved direction. It is not evidence that device inventory, AI guidance, local work hubs, CRM, Telegram fallback or tracking features have already been built or tested.
+
+
+## 10. Owner-approved 24×7 flexible-work operating model — 2026-12-10
+**Decision status:** Approved operating direction; feature implementation and field testing are pending.
+
+### Owner's intent
+- AI assistance should be available 24 hours a day so people can work at different times: morning, daytime, evening or night.
+- Workers may have different agreed availability and work durations (for example 2, 4, 8 or 16 hours); do not force one fixed shift pattern on everyone.
+- Begin with the capabilities supported by the small initial device pool and current resources. Learn from real usage, add features gradually and revise the workflow as gaps appear. Do not attempt a large all-at-once launch.
+- AI should accept simple text/voice commands, understand the intended task, guide the worker, and help submit task evidence to the company system.
+- When a worker cannot complete a digital step, provide a simple photo/evidence route so the person can capture the work and submit it without repeatedly navigating complex forms.
+
+### Required workflow
+1. **Availability and shift plan:** worker records preferred available hours and agreed duty duration; schedules can vary by person and day. Show planned, active, paused, completed and missed/needs-follow-up states.
+2. **Task start and checkpoints:** when a task begins, record task ID, start time and expected deliverable. Provide simple checkpoints and a pause/break control. Do not infer continuous work merely because the app or phone is open.
+3. **Voice/text AI commands:** support beginner-friendly commands such as "आज का काम बताओ", "यह फॉर्म समझाओ", "मुझे मदद चाहिए", "काम रोक रहा हूँ" and "काम पूरा हुआ". AI should ask a short clarification if the task is unclear.
+4. **Photo evidence:** allow the worker to take a task-related photo or explicitly select a particular image from the gallery, preview it, attach the task ID and confirm upload. Do not silently scan or upload the whole personal gallery. On company-owned devices, use a company-managed work profile/storage area for work files where feasible; separate personal content if the device is shared or used personally.
+5. **Offline queue:** if connectivity is unavailable, safely queue the worker-approved report/photo locally and show pending-sync status; upload when the connection returns, then confirm successful server receipt. Protect queued data and provide retry/error status.
+6. **Work verification:** record the task, worker-submitted evidence, relevant timestamps, tool used, result, blocker and supervisor/customer acceptance. Evidence supports review but does not by itself prove continuous effort or quality; use task outcomes and human review.
+7. **Flexible follow-up:** AI may remind the worker within their chosen notification window, help resume an unfinished task and explain next steps. Allow pause, opt-out and correction of mistaken records.
+8. **Owner reporting:** summarize tasks assigned, started, paused, submitted, accepted, returned for correction and overdue, grouped by worker and agreed availability. Distinguish online/app activity from verified deliverables.
+
+### Security and fairness
+- Company-owned devices remain company property and may use company-managed accounts, work storage, device lock and documented custody controls.
+- Explain clearly to each worker what work records and device-management controls are collected. Do not use hidden screen recording, microphone/camera monitoring, keystroke logging, or private-message/gallery surveillance.
+- Personal-phone use remains limited to the approved EarnReferIndia AI/help tool and necessary company information; do not inspect unrelated personal data.
+- Store only task-related photos/documents, with purpose, access, retention and deletion/review rules. Avoid capturing bystanders, identity documents or sensitive personal details unless genuinely required and separately authorized.
+- AI can organize, remind, explain and flag missing evidence; it must not automatically punish, reject, suspend or delete a worker. Owner/human review remains required.
+- Do not treat hours online, app-open time or number of photos as a productivity score. Assess agreed work, deliverable quality, accepted tasks, blockers and fair context.
+- This plan does not authorize production database/schema/RLS/Auth changes, continuous surveillance, external submissions, paid services or public deployment.
+
+### Gradual rollout
+- **Pilot A:** voice/text help, flexible availability, manual task start/pause/complete and basic work log with dummy/test users.
+- **Pilot B:** user-confirmed photo attachment, offline queue and sync receipts.
+- **Pilot C:** Owner review dashboard, configurable reminder windows and simple outcome reports.
+- After each pilot, collect worker feedback, fix confusing steps and only then expand. Keep the 3-month zero-budget and capacity limits unchanged.
