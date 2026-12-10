@@ -250,3 +250,47 @@ This section records the Owner's approved direction. It is not evidence that dev
 - **Long term (up to three years):** improve area-level demand intelligence, worker matching, local work hubs, cost estimation and reporting based on observed outcomes and Owner approvals.
 
 This section records the Owner's product and handover direction. It does not mean a live job-market crawler, employer verification service, group-production workflow, cost engine or customer handover package has already been built or tested.
+
+
+## 12. Owner-approved AI operations, phone protection and learn–test–work model — 2026-12-10
+**Decision status:** Requirements recorded; implementation, device compatibility and operational tests remain pending.
+
+### A. AI operations and technology watch
+- Maintain an operations view for approved app/server environments: uptime/availability, deployment/build status, runtime errors, failed jobs, backup status, storage/capacity warnings, security alerts and service dependencies.
+- Alert the Owner with the affected service, observed symptom, severity, time, evidence/log reference, likely impact and safe next step. Avoid noisy alerts; group duplicates and support acknowledgement/escalation.
+- Maintain a recurring technology watch for relevant new tools, security updates, platform changes and useful market capabilities. Compare usefulness, privacy/security, compatibility, reliability, pricing and lock-in; provide a recommendation and test plan.
+- Discovery does not authorize installation, account creation, permission grants, production changes, data migration or paid subscriptions. Owner approval is required before such actions.
+- Never expose credentials, tokens, personal data or sensitive logs in alerts or reports. Use least-privilege access, audit trails and approved secret storage.
+- Backups must be verified through restore tests, not merely reported as configured. Keep recovery instructions and define who can approve recovery actions.
+
+### B. Owner's personal phone protection
+- Treat the Owner's personal phone as private and outside company device management. Do not install invasive monitoring, read private messages, inspect the whole gallery, record the screen, capture keystrokes or continuously monitor microphone/camera.
+- Use only necessary, reputable and permission-minimal work/help apps. Review app permissions; avoid unknown APKs and untrusted links; keep Android and apps updated; use screen lock, device encryption where supported, account two-factor authentication and reliable device-finding/backup settings.
+- Protect battery and device lifespan: avoid unnecessary background services and continuous polling, reduce needless notifications/location use, keep storage headroom, avoid heat and direct sun, use a reliable charger and follow the manufacturer's charging guidance. Do not promise a fixed battery-life improvement.
+- Gallery protection: no automatic whole-gallery scanning or uploads. A person selects one specific photo for a task, previews it and explicitly confirms upload. Explain what is shared and why.
+- Offer optional device-health tips based only on minimal technical signals the user knowingly shares; do not collect unrelated personal data.
+
+### C. Fifteen company-owned learning/work phones
+- Keep the 15 initial company-owned phones distinct from any additional staff duty devices. Maintain an issue/return register, assigned custodian, condition, repair and loss records.
+- Configure a company-managed work profile or equivalent separation where supported. Keep work accounts, files and app data separate from personal accounts/data; disclose the device rules to each assigned person.
+- Company YouTube, Facebook and other approved accounts/apps may be used for defined learning, customer/business communication and work tasks. Use official apps, role-based access, two-factor authentication, safe content rules and account recovery controls.
+- Do not treat a platform account or viewing history as proof of productive work. Avoid unnecessary always-on monitoring; use transparent task records and outputs instead.
+- Set data, charging, update and screen-time practices appropriate to the device and network. No paid plans, ads spend or subscriptions without Owner approval.
+
+### D. Learn–test–practice–work loop
+- Pilot a configurable four-hour learning/work block, adaptable to each person's actual availability and responsibilities rather than a mandatory universal shift.
+- Suggested pilot structure: up to two hours of curated YouTube learning; a short knowledge check; guided hands-on practice; then a real or simulated task with a deliverable and review. Breaks and shorter sessions must be allowed.
+- Learning content must be selected for the person's language, skill level, role and local work opportunity. Prefer official, reputable and free materials; record source, topic and last-checked date.
+- Use a short pre-check and post-check to measure what the learner understood, plus a practical demonstration. Record completion, attempts, help needed and demonstrated skill—not just video watch time.
+- Measure work growth through accepted deliverables, quality, timeliness, rework, customer/employer feedback and skills gained. Do not equate hours online, app-open time or video completion with competence or productivity.
+- Provide accessible Hindi/voice guidance, repeat lessons, pause/resume, offline notes where feasible and a human-help path. No penalty for a low test score; recommend another lesson and practice.
+- Keep individual learning records private and limited to the purpose explained to the participant. Obtain appropriate consent and define retention/access before real participant data is collected.
+
+### E. Rollout and approval gates
+1. Document current phone models, Android versions, battery/storage condition, network limits and existing app permissions before selecting device controls.
+2. Test the learning flow and phone configuration on one test device with dummy accounts; check privacy boundaries, battery/background impact, app compatibility and recovery.
+3. Trial with a small number of company phones and willing participants; collect feedback and correct issues before wider rollout to all 15.
+4. Separately test server alerts, backup restore and technology-watch reports in a non-production or read-only environment.
+5. Owner approval is required before enrolling devices in management, changing account/security settings, installing new apps, accessing live participant data, changing production infrastructure or incurring cost.
+
+This section records requirements only. It does not claim that server monitoring, automated technology discovery, mobile-device management, battery optimization, YouTube curriculum, testing or learning analytics have already been implemented or verified.
