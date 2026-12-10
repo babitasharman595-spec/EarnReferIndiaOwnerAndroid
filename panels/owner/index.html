@@ -124,7 +124,7 @@ let user=null,cur='Overview';
 const fmt=d=>d?new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'';
 function tbl(rows,cols){if(!rows.length)return '<p class="muted">अभी कोई रिकॉर्ड नहीं है।</p>';return '<div class="scroll"><table><tr>'+cols.map(c=>'<th>'+esc(c[1])+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+esc(r[c[0]])+'</td>').join('')+'</tr>').join('')+'</table></div>'}
 function entityTbl(rows,type,cols){if(!rows.length)return '<p class="muted">अभी कोई रिकॉर्ड नहीं है।</p>';return '<div class="scroll"><table><tr>'+cols.map(c=>'<th>'+esc(c[1])+'</th>').join('')+'<th>Owner Action</th></tr>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+esc(r[c[0]])+'</td>').join('')+'<td><button class="bad" data-entity-delete="'+type+'" data-id="'+esc(r.id)+'">Delete</button></td></tr>').join('')+'</table></div>'}
-async function rows(t,order='created_at'){const {data,error}=await sb.from(t).select('*').order(order,{ascending:false}).limit(200);if(error)throw error;return data||[]}
+async function rows(t,order='created_at'){let q=sb.from(t).select('*');if(t==='customers'||t==='workers')q=q.is('deleted_at',null);const {data,error}=await q.order(order,{ascending:false}).limit(200);if(error)throw error;return data||[]}
 async function setEntityDeleted(type,id,deleted){const {data,error}=await sb.rpc('owner_set_customer_worker_deleted',{p_entity_type:type,p_entity_id:Number(id),p_deleted:deleted});if(error)throw error;if(data!==true)throw new Error('रिकॉर्ड की स्थिति नहीं बदली। कृपया सूची रीफ्रेश करें।')}
 async function enter(u){
  if(u.app_metadata?.role!=='owner'){await sb.auth.signOut();throw new Error('यह खाता Owner access के लिए अधिकृत नहीं है।')}
