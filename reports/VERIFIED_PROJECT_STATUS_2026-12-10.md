@@ -121,3 +121,16 @@ Green = passed a real test with evidence. Yellow = source/config exists but live
 - GitHub Actions artifact `EarnReferIndia-Panel-APKs-0.2.4-debug` is present and not expired at audit time (32,187 bytes).
 - This proves successful debug APK generation and artifact upload for that workflow run. It does not prove physical-device installation, production signing, live authentication, panel permissions, or end-to-end business workflows.
 - No merge to main, production deployment, database/auth/RLS mutation, secret change, or Telegram broadcast was performed.
+
+
+## 15. Follow-up source and backend review — 2026-12-10
+- Rechecked the current open PRs for deleted-profile guards (#10), AI core models (#12), and Owner delete/restore controls (#15).
+- CI is green on each reviewed PR:
+  - PR #10 commit `ebd6afc4e51039f9e8989fe0ec0235049e67a805`: Java integration compile/smoke and three-panel APK workflow both succeeded.
+  - PR #12 commit `7f5694a9e84ba76f06bb6dda17ebbc9d0d360018`: Java integration compile/smoke and three-panel APK workflow both succeeded.
+  - PR #15 commit `cbea7feaeb26aafd9d44b35f86b20ac4916231a4`: Java integration compile/smoke and three-panel APK workflow both succeeded.
+- Source review confirms PR #10 adds deleted-profile rejection to Customer/Worker session boot and filters deleted Customer/Worker rows from the affected worker lists/counts. Its small diff does not establish that every dashboard, search, approval, or other portal path is covered.
+- Source review confirms PR #15 adds Owner delete/restore controls and a Deleted Records view, calling the existing RPCs. Customer/Worker primary keys are `bigint`, matching the UI's numeric ID conversion and RPC argument type.
+- Read-only inspection of the active Supabase project `ravksityhiteskvmwqmf` confirms both RPCs check for a non-null authenticated user and `app_metadata.role = 'owner'`; anonymous execution is denied. The functions are SECURITY DEFINER and executable by authenticated sessions, so the explicit Owner claim check is a critical security boundary and must remain covered by role-negative tests. No SQL or user records were changed.
+- PR #12 remains model/build foundation only; it does not connect the live AI provider or durable approval/task runtime.
+- All three PRs remain unmerged. Green CI is compile/build evidence only; real role-matrix, delete/restore propagation, physical-device and live authenticated tests remain release gates.
