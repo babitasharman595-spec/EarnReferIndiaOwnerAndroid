@@ -109,6 +109,20 @@ recoverySetForm.addEventListener('submit',async e=>{
 });
 if(location.hash.includes('type=recovery'))recoveryView('set');
 
+// Remember only the Owner email when the Owner explicitly opts in; never store the password.
+try {
+ const rememberedOwnerEmail=localStorage.getItem('eri-owner-email');
+ if(rememberedOwnerEmail){$('email').value=rememberedOwnerEmail;$('rememberOwnerEmail').checked=true;}
+} catch (_) {}
+$('rememberOwnerEmail').addEventListener('change',()=>{
+ try {
+  if($('rememberOwnerEmail').checked){localStorage.setItem('eri-owner-email',$('email').value.trim());}
+  else {localStorage.removeItem('eri-owner-email');}
+ } catch (_) {}
+});
+$('email').addEventListener('change',()=>{
+ try {if($('rememberOwnerEmail').checked){localStorage.setItem('eri-owner-email',$('email').value.trim());}} catch (_) {}
+});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';$('loginBtn').disabled=true;$('loginBtn').textContent='Checking…';
  try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await enter(data.user)}catch(err){$('loginError').textContent=err.message||'Login failed'}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Secure Login'}});
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
