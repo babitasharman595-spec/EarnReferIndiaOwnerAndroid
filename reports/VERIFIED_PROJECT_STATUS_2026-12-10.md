@@ -111,3 +111,13 @@ NOT READY until all are evidenced:
 
 ## Reporting rule
 Green = passed a real test with evidence. Yellow = source/config exists but live test is pending. Red = confirmed failure/blocker. A code file, branch, CI compile, deployment READY state, or planned task is never enough by itself to mark a feature complete.
+
+
+## 14. CI recheck — 2026-12-10 (follow-up)
+- The report-update commit `e43549fc60c261968df52b5a7cb872208162778e` now has both associated pull-request workflow runs completed successfully:
+  - Java Integration Compile and Smoke Test — run `48528754756`, conclusion: success.
+  - Build EarnReferIndia Panel APKs — run `48528754888`, conclusion: success.
+- The APK workflow completed all listed steps, including Owner/Customer/Worker APK build, package ID/checksum verification, and artifact upload.
+- GitHub Actions artifact `EarnReferIndia-Panel-APKs-0.2.4-debug` is present and not expired at audit time (32,187 bytes).
+- This proves successful debug APK generation and artifact upload for that workflow run. It does not prove physical-device installation, production signing, live authentication, panel permissions, or end-to-end business workflows.
+- No merge to main, production deployment, database/auth/RLS mutation, secret change, or Telegram broadcast was performed.
