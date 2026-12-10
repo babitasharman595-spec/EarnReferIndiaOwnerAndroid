@@ -34,7 +34,7 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - name: Build Owner, Customer and Worker APKs
-        run: gradle --no-daemon :ai-core:build clean assembleOwnerDebug assembleCustomerDebug assembleWorkerDebug
+        run: gradle --no-daemon clean :ai-core:build assembleOwnerDebug assembleCustomerDebug assembleWorkerDebug
       - name: Verify package IDs and calculate checksums
         shell: bash
         run: |
