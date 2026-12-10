@@ -206,3 +206,47 @@ This section records the Owner's approved direction. It is not evidence that dev
 - **Pilot B:** user-confirmed photo attachment, offline queue and sync receipts.
 - **Pilot C:** Owner review dashboard, configurable reminder windows and simple outcome reports.
 - After each pilot, collect worker feedback, fix confusing steps and only then expand. Keep the 3-month zero-budget and capacity limits unchanged.
+
+
+## 11. Owner-approved local demand discovery, flexible matching and dual handover direction — 2026-12-10
+**Decision status:** Product direction recorded; source implementation and demand verification remain pending.
+
+### Owner's intent
+- Discover real work demand in the person's own area instead of inventing a market, assuming demand, or forcing everyone into a fixed work schedule.
+- People may be auto drivers, farmers, night-shift workers or have household duties; their available time, skills, travel limits and preferred work type differ.
+- Search and organize genuine local opportunities from businesses, manufacturers, verified job/work websites and other legitimate sources. Match people to suitable opportunities based on area, availability, skill, transport and task requirements.
+- Where a manufacturer has a production need, explore a local group model—for example, a verified business needs ten people and an eligible local group can complete a defined portion of work nearby and return the finished goods.
+- Discover and validate demand first; calculate transport, materials, supervision, quality, returns/rework and other operating costs before proposing a price or rollout. Do not promise work, income or profitability before confirmation.
+- The long-term development horizon is approximately three years. Build and learn in small stages; do not delay a simple usable handover until every future feature is complete.
+- The Owner intends a handover arrangement with one copy for the receiving customer/party and a separate working copy retained by the Owner to continue independent development.
+
+### Required opportunity workflow
+1. Capture a real opportunity with source URL/contact, business identity, location/area, work description, number of people needed, skills, quantity, schedule, pay/compensation terms, materials, transport, quality criteria, deadline and verification status.
+2. Label each opportunity as unverified, contacted, verified, trial, active, filled, paused or closed. Clearly distinguish sourced listings from direct employer confirmation.
+3. Ask each worker for their area, skills, preferred task types, available time windows, maximum travel distance and accessibility needs. Allow these details to be updated and shared only for matching purposes with clear notice.
+4. Match by suitability, not simply proximity or hours online. Show why an opportunity is suggested and disclose pay, travel, materials, deadlines and risks before the worker accepts.
+5. For group/production work, create a trial order with written specifications, sample approval, quantity, materials custody, delivery/return responsibility, quality checks, defect/rework rules, payment timing and a named human supervisor.
+6. Calculate an estimated unit cost and total cost using actual quotes/inputs for materials, transport, labor, packaging, supervision, rejected units and contingencies. Mark unknown costs as unknown; Owner/business approves the final commercial terms.
+7. Keep contact and follow-up records consent-based. Do not scrape private profiles, harvest personal contact data, send unsolicited bulk messages or repurpose dating/social platforms for work recruitment without permission and platform-rule compliance.
+8. Let people express interest or decline without penalty. Do not treat a lack of response as acceptance or availability.
+
+### Market discovery safeguards
+- No invented market size, demand, wages, jobs, employer verification or income claims.
+- Use public job listings and direct business/manufacturer outreach only through permitted methods; retain source and last-checked date.
+- Check for scams, upfront-fee requests, unrealistic pay, identity/payment fraud and unsafe work conditions; flag for human review.
+- AI may find, summarize, classify and suggest opportunities, but a human must verify the employer and approve a real work order.
+- Keep EarnReferIndia's work/opportunity network separate from the Owner's personal Dating App project. The analogy of people being present on platforms does not authorize combining their databases, accounts, contacts or purposes.
+
+### Handover and retained working copy
+- Prepare a customer handover copy with the agreed scope, setup instructions, operating guide, source/version inventory, configuration templates, known limitations, test evidence and ownership/access boundaries.
+- Preserve a separate Owner working copy and development history so the Owner can continue future work independently.
+- Do not duplicate live personal data, credentials, API keys, bot tokens or private customer/worker records into either copy. Use separate credentials, environments and authorized data exports; document any third-party license or service dependency.
+- Before delivery, reconcile the exact source commit, database/configuration dependencies, build instructions, checksums, backup/restore steps and acceptance tests. State clearly what is complete, incomplete, preview-only or externally dependent.
+- A customer handover must not transfer the Owner's unrelated projects, personal Dating App, private accounts or other users' data. Any customer-specific copy, license, source ownership and ongoing support terms must be agreed explicitly.
+
+### Phased roadmap
+- **Near term:** deliver the customer's agreed simple usable scope, with real opportunity records and transparent limitations; do not hold handover hostage to the full three-year vision.
+- **Pilot:** test local demand discovery and a small verified group-work opportunity with dummy/test records first, then a limited real trial only after business, worker and logistics terms are confirmed.
+- **Long term (up to three years):** improve area-level demand intelligence, worker matching, local work hubs, cost estimation and reporting based on observed outcomes and Owner approvals.
+
+This section records the Owner's product and handover direction. It does not mean a live job-market crawler, employer verification service, group-production workflow, cost engine or customer handover package has already been built or tested.
