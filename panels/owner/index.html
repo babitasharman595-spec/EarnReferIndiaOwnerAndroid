@@ -96,11 +96,14 @@ a { color: var(--blue); }</style>
 
 </head>
 <body>
-<header><div class="brand">EarnRefer<span>India</span></div><div style="display:flex;gap:8px;align-items:center"><span class="tag">OWNER CONTROL</span><button id="logoutBtn" class="sec hidden">Logout</button></div></header>
+<header><div class="brand">EarnRefer<span>India</span></div><div style="display:flex;gap:8px;align-items:center"><span class="tag">OWNER CONTROL</span><button id="telegramLinkBtn" class="sec hidden" type="button">Connect Telegram</button><button id="logoutBtn" class="sec hidden">Logout</button></div></header>
 <main>
 <section id="login" class="card login">
 <div class="eyebrow">Central management</div><h1>Owner Login</h1><p class="muted">अपने EarnReferIndia Owner खाते से लॉगिन करें।</p>
 <form id="loginForm"><label for="email">Owner Email</label><input id="email" type="email" autocomplete="username" required=""><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required=""><button id="loginBtn" class="full" type="submit">Secure Login</button></form>
+<button id="telegramLoginBtn" class="full" type="button">Continue with Telegram</button>
+<p class="small">पहली बार: अपने मौजूदा Owner खाते में लॉगिन करके Telegram एक बार जोड़ें। इसके बाद Telegram से लॉगिन कर सकेंगे।</p>
+<div id="telegramLoginMessage" class="err" role="status" aria-live="polite"></div>
 <p style="margin:10px 0 0"><a href="#" id="forgotPassword">Forgot password? / पासवर्ड रीसेट करें</a></p>
 <section id="recoveryBox" class="hidden" style="margin-top:16px"><h2 style="font-size:20px">Owner Password Reset</h2><p class="muted">अपने Owner Email पर Reset Link भेजें। लिंक खोलकर नया Password सेट करें।</p>
 <form id="recoveryRequestForm"><label for="recoveryEmail">Owner Email</label><input id="recoveryEmail" type="email" autocomplete="username" required><button id="recoverySendBtn" class="full" type="submit">Send Reset Link</button></form>
@@ -128,7 +131,7 @@ async function enter(u){
  if(u.app_metadata?.role!=='owner'){await sb.auth.signOut();throw new Error('यह खाता Owner access के लिए अधिकृत नहीं है।')}
  const {data:p,error}=await sb.from('profiles').select('role,display_name').eq('id',u.id).single();
  if(error||p?.role!=='owner'){await sb.auth.signOut();throw new Error('Owner profile सत्यापित नहीं हो सका।')}
- user=u;$('hello').textContent=p.display_name||'Owner';
+ user=u;$('hello').textContent=p.display_name||'Owner';$('telegramLinkBtn').classList.remove('hidden');
  $('login').classList.add('hidden');$('dash').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
  $('tabs').innerHTML=TABS.map(t=>'<button data-tab="'+t+'">'+t+'</button>').join('');
  show('Overview');
@@ -225,6 +228,24 @@ recoverySetForm.addEventListener('submit',async e=>{
 });
 if(location.hash.includes('type=recovery'))recoveryView('set');
 
+// Telegram is the preferred sign-in method. Keep email login only for the one-time identity link and recovery fallback.
+$('telegramLoginBtn').addEventListener('click',async()=>{
+ const b=$('telegramLoginBtn'),m=$('telegramLoginMessage');
+ b.disabled=true;m.className='err';m.textContent='Telegram पर सुरक्षित रूप से भेजा जा रहा है…';
+ try{
+  const {error}=await sb.auth.signInWithOAuth({provider:'custom:telegram',options:{redirectTo:location.origin+location.pathname,scopes:'openid profile'}});
+  if(error)throw error;
+ }catch(err){m.textContent=err.message||'Telegram Login अभी कॉन्फ़िगर नहीं है।';b.disabled=false}
+});
+$('telegramLinkBtn').addEventListener('click',async()=>{
+ const b=$('telegramLinkBtn');b.disabled=true;
+ try{
+  const {data,error}=await sb.auth.linkIdentity({provider:'custom:telegram',options:{redirectTo:location.origin+location.pathname,scopes:'openid profile'}});
+  if(error)throw error;
+  if(data?.url)location.assign(data.url);
+  else throw new Error('Telegram linking URL नहीं मिला।');
+ }catch(err){alert(err.message||'Telegram account link नहीं हो सका।');b.disabled=false}
+});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';$('loginBtn').disabled=true;$('loginBtn').textContent='Checking…';
  try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await enter(data.user)}catch(err){$('loginError').textContent=err.message||'Login failed'}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Secure Login'}});
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
