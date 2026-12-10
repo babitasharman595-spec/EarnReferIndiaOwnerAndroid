@@ -55,6 +55,26 @@ AI feature registration currently marks all features default-disabled. The coord
 - [ ] Three APKs build, checksums verify, device installation and login are tested.
 - [ ] Cloud/production changes remain gated by explicit Owner approval.
 
+## Part-time online Worker commission and incentive model — proposed
+The user supplied a proposed flexible online work model for Workers:
+- Voluntary flexible schedule of approximately 2–3 hours/day using a mobile phone.
+- No fixed monthly salary; earnings depend on verified completed work and target achievement.
+- Up to ₹100 base earning for a completed, valid 2-hour target/slot.
+- Up to ₹200 base earning for a completed, valid 3-hour target/slot.
+- Additional incentive may be awarded for verified results above target or quality performance.
+- No separate paid training salary; provide a 15–20 minute first-day guide and ready-to-use templates.
+- Presence/online time alone is not payable; only defined valid work and targets qualify.
+- Eligibility, task definition, quality criteria, caps, dispute/review process and payout cycle must be disclosed before work starts.
+
+Implementation constraints:
+- Treat all amounts as proposed "up to" amounts, not guaranteed wages or income.
+- Define measurable, non-manipulable task and quality criteria before enabling the model.
+- Show the worker the task, target, applicable maximum amount, incentive rules and payout cycle before acceptance.
+- Keep a transparent per-task ledger and audit trail; no automatic deduction or unexplained forfeiture.
+- Provide a way to query or dispute a rejected/invalid task.
+- No real payout, payment gateway or money movement during the current test phase. Actual payout activation requires separate explicit Owner approval and applicable legal/compliance review.
+- Ensure promotional copy does not imply guaranteed earnings, guaranteed job placement or effortless income.
+
 ## 7. Daily Positive Skill Movement — approved product direction
 The daily Telegram skill campaign is now part of the integrated product baseline. Core message: “AI से नौकरी का डरना नहीं, हुनर की नई उड़ान। खुद सीखो, बनाओ, कमाओ और दूसरों को सिखाओ।” Implement as one practical beginner skill per day with a 10–20 minute activity and voluntary teach-back. Use a consistent branded image card with a daily rotating accessible background palette; Telegram text itself cannot reliably use arbitrary font colours across clients. Default schedule is 08:00 Asia/Kolkata, configurable by Owner. Preview/edit/skip/pause and explicit Owner activation are required. No guaranteed income claims, forced messaging or paid-tool pressure. Full specification: `FINAL_PROJECT/DAILY_POSITIVE_SKILL_MOVEMENT.md`. Live sending remains disabled until destination verification and Owner approval.
 
