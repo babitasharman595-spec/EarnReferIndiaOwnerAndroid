@@ -4,7 +4,7 @@ android {
     namespace 'in.earnreferindia.owner'
     compileSdk 35
 
-    buildFeatures {
+    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n\n    buildFeatures {
         buildConfig true
     }
 
@@ -38,3 +38,4 @@ android {
         }
     }
 }
+\ndependencies {\n    implementation project(':ai-core')\n}\n
