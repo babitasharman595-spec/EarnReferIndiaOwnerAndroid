@@ -131,3 +131,42 @@ This register is committed as a project coordination document only. It does not 
 - Read-back verification confirmed all four changed files contain the new checks.
 - These are source-branch changes only. No Vercel production deployment or live database change was made.
 - Browser/device authentication tests, real account role checks, and end-to-end panel opening remain pending. Do not mark login fixed until those tests pass.
+
+
+## 9. Owner-approved Rural Digital Work Network decision — 2026-12-10
+**Decision status:** Approved concept and planning requirement; implementation not yet verified.
+
+### Owner decisions
+- Allocate the initial 15 company-owned devices using **both demonstrated economic need and work responsibility/reliability**. Priority is to people who cannot reasonably afford a suitable smartphone (the Owner cited an approximate ₹15,000 entry cost) and who accept clear work duties and device-care rules.
+- These 15 devices are intended as long-term assigned-use devices for selected people/locations, while ownership remains with the company and assignment, condition, repair, return/replacement and custody are recorded.
+- Keep a separate pool/arrangement for additional company devices issued to people working 4-hour or 8-hour daily shifts. Do not count these duty devices as part of the initial 15 unless the Owner later says so.
+- On personal phones, provide only the approved EarnReferIndia AI/help tool and necessary company information. Do not collect personal phone contents, private messages, passwords, photos or unrelated activity.
+- For the first three months, prioritize **contact-network growth and AI/digital tool training together**, not one after the other.
+- Continue the zero-budget pilot constraint, with initial capacity of 5 Workers and 2,000 Customers; no paid upgrades, forced fees, payment gateway or new recurring cost without explicit Owner approval.
+
+### Product/workflow requirements to plan
+1. **Device register:** device ID, model/condition, assigned person and location, issue/return dates, approved apps/accounts, duty schedule where relevant, repair/loss report and Owner audit history.
+2. **Need + responsibility allocation:** document eligibility and a fair review (economic need, actual work role, availability, care agreement and training support). Avoid collecting unnecessary sensitive financial documents.
+3. **AI Work Assistant:** Hindi/voice-first guidance for beginner users; explain the task, recommend an approved free tool, show step-by-step instructions, validate form fields and request human confirmation before external submission or consequential action.
+4. **Free Tools Library:** maintain a reviewed catalogue of free/available tools, what each does, eligibility/limits, safe-use instructions, privacy notes and fallback alternatives. Never promise a free tier will remain free or bypass a provider's terms/limits.
+5. **Local Work Hub:** connect manufacturers/businesses with local workers where travel is difficult; record work specifications, sample/training material, delivery/logistics, quality criteria, acceptance/rework and agreed compensation before assigning production work. AI may teach and assist; an authorized human/manufacturer approves quality and work acceptance.
+6. **Contact and opportunity CRM:** track business/customer/supplier/transport contacts, consent and contact purpose, follow-up status, source and next action. No unsolicited bulk messaging or scraping.
+7. **Transparent work evidence:** record assigned task, work-related time/status, tool used, submitted deliverable or relevant public link, customer/manufacturer feedback, blockers and supervisor acceptance. Social-platform activity logs must be limited to company tasks and disclosed to workers; do not capture private conversations or perform hidden surveillance.
+8. **Manual + online continuity:** support an offline/manual register and later reconciliation; Telegram is the preferred operational communication/alert channel, not the sole system of record. Keep EarnReferIndia/backend records authoritative and provide a practical fallback such as phone/SMS and manual reporting. Do not assume Telegram is outage-proof or claim a global usage percentage without evidence.
+9. **Privacy/security:** company devices use company-managed accounts and least-privilege access; protect sessions, enable device lock and recovery procedures, and keep secrets out of Telegram messages and source files. Personal accounts remain separate.
+10. **Pilot outcome measures:** device utilization and condition; people trained; active contacts and qualified opportunities; tasks offered/completed/accepted; travel avoided where measurable; quality/rework; time spent; actual income received where voluntarily reported/verified; user satisfaction; and cost per completed task.
+
+### Three-month staged pilot
+- **Month 1 — Foundation and learning:** device custody register, beginner onboarding, Hindi/voice instructions, approved free-tool catalogue, contact CRM and manual/online reporting; start small with test tasks.
+- **Month 2 — Local opportunity trials:** onboard a small number of verified manufacturers/service providers; test remote demonstrations, samples/material movement and local work hubs; record logistics and quality outcomes.
+- **Month 3 — Evidence and decision:** reconcile records, measure completed/accepted work and real outcomes, review safety/cost/retention, identify failed assumptions and prepare an Owner decision on whether/how to scale.
+- Keep AI training and data collection within the already approved privacy and enablement gates; this new decision does not silently activate inactive training features.
+
+### Implementation order (planning only)
+A. Inspect existing panels/backend/Telegram integrations and identify reusable source before changing anything.
+B. Draft the data model and screen/workflow specification for Device Register, Tool Library, Contact CRM, Local Work Hub and Work Log.
+C. Prepare a no-cost prototype/preview and test with dummy records; do not alter production schema, RLS/Auth, live users or production deployment without explicit Owner approval.
+D. Verify Telegram notifications privately; keep public channel auto-posting OFF unless separately approved.
+E. Obtain Owner approval before purchasing/issuing devices, creating external accounts, sending outreach, sharing personal data, or starting paid/logistics commitments.
+
+This section records the Owner's approved direction. It is not evidence that device inventory, AI guidance, local work hubs, CRM, Telegram fallback or tracking features have already been built or tested.
