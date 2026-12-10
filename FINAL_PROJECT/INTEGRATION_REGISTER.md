@@ -55,5 +55,8 @@ AI feature registration currently marks all features default-disabled. The coord
 - [ ] Three APKs build, checksums verify, device installation and login are tested.
 - [ ] Cloud/production changes remain gated by explicit Owner approval.
 
-## 7. Pending additions queue
+## 7. Daily Positive Skill Movement — approved product direction
+The daily Telegram skill campaign is now part of the integrated product baseline. Core message: “AI से नौकरी का डरना नहीं, हुनर की नई उड़ान। खुद सीखो, बनाओ, कमाओ और दूसरों को सिखाओ।” Implement as one practical beginner skill per day with a 10–20 minute activity and voluntary teach-back. Use a consistent branded image card with a daily rotating accessible background palette; Telegram text itself cannot reliably use arbitrary font colours across clients. Default schedule is 08:00 Asia/Kolkata, configurable by Owner. Preview/edit/skip/pause and explicit Owner activation are required. No guaranteed income claims, forced messaging or paid-tool pressure. Full specification: `FINAL_PROJECT/DAILY_POSITIVE_SKILL_MOVEMENT.md`. Live sending remains disabled until destination verification and Owner approval.
+
+## 8. Pending additions queue
 New ideas are recorded here first and do not interrupt the committed integration sequence: Personal AI Teacher, configurable 15-day worker training, expanded AI specialist agents, company-device workflows, and further reporting/automation. Previously approved requirements remain in the master project register; implementation is staged by dependency and safety.
