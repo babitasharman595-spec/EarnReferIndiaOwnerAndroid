@@ -22,9 +22,9 @@ The three web entry points previously returned HTTP 200 for their login pages. T
 
 - The registry currently contains 8 entries: 5 Phase-1 entries and 3 deferred/legacy entries.
 - All five Phase-1 entries are marked as awaiting Telegram permission testing.
-- The current registry setting is `auto_post_default: false`. This is the checked-in value; it has not yet been changed.
-- The deployed Owner Preview endpoint `/api/telegram-relay` previously returned HTTP 404. The relay must be made reachable and checked before test messages can be delivered.
-- No Telegram test message has been sent and no channel has yet been confirmed as receiving a test post.
+- The registry setting `auto_post_default` was changed to `true` on 11 December 2026 as requested. This enables the default setting in the registry; it does not by itself prove that live Telegram delivery is working.
+- Owner Preview `/api/telegram-relay` still returns HTTP 404. The separate Bot Webhook project returns HTTP 200 at its root and at `/api/telegram-relay`, but currently responds with a generic webhook health message rather than the relay readiness response. The actual channel posting route still needs to be connected.
+- No Telegram test message has been sent and no channel has yet been confirmed as receiving a test post. Do not mark channels active/verified until a real message is received.
 - The `@EarnReferIndiaUpdates` entry needs destination confirmation before broadcasting because its intended project/channel ownership has previously been unclear.
 
 ## Test message to use after the relay is working
