@@ -4,7 +4,7 @@ This branch adds a shared Telegram sign-in gateway for Owner, Customer, and Work
 
 ## Sign-in flow
 
-1. Customer and Worker login pages send the user to the shared Owner gateway with a requested panel role and a return URL.
+1. Customer and Worker login pages send the user to the shared Owner gateway with a requested panel role and a role-matched return URL. In Preview, the links stay on the isolated Preview deployment.
 2. The Telegram Login Widget is rendered only on the shared gateway domain (the domain registered with BotFather).
 3. The gateway sends Telegram's signed login payload to `POST /api/auth/telegram/verify`.
 4. The API validates Telegram's HMAC signature and freshness (maximum age: five minutes).
@@ -22,7 +22,7 @@ Set these as server-side Preview environment variables on the shared gateway pro
 - `TELEGRAM_LOGIN_GATEWAY_ORIGINS`: comma-separated exact gateway origins allowed to call the API.
 - `TELEGRAM_LOGIN_RETURN_ORIGINS`: comma-separated exact Owner, Customer, and Worker panel origins allowed as magic-link destinations.
 
-The Supabase Auth URL configuration must allow the exact panel redirect URLs. Register the shared gateway domain for the Telegram Login Widget with BotFather. Do not put bot tokens or service-role keys in HTML or Android assets.
+The Supabase Auth URL configuration must allow the exact panel redirect URLs. Register only the shared Owner gateway domain for the Telegram Login Widget with BotFather. Allow the exact panel return URLs in Supabase Auth. Do not put bot tokens or service-role keys in HTML or Android assets.
 
 ## Database prerequisite
 
