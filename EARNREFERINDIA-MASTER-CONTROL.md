@@ -1,0 +1,38 @@
+# EarnReferIndia — Master Control File
+
+**Repository:** https://github.com/babitasharman595-spec/EarnReferIndiaOwnerAndroid  
+**Branch:** main  
+**Purpose:** Single starting point for project status, panel links, Telegram channel setup, and verification work. Update this file as the project progresses; detailed implementation remains in the linked source files.
+
+## Canonical working files
+
+- Telegram channel registry: [integrations/telegram/channels.json](https://github.com/babitasharman595-spec/EarnReferIndiaOwnerAndroid/blob/main/integrations/telegram/channels.json)
+- Telegram and panel integration contract: [integrations/telegram/PANEL-INTEGRATION-CONTRACT.md](https://github.com/babitasharman595-spec/EarnReferIndiaOwnerAndroid/blob/main/integrations/telegram/PANEL-INTEGRATION-CONTRACT.md)
+- Telegram relay source: [telegram-bridge/api/telegram-relay.js](https://github.com/babitasharman595-spec/EarnReferIndiaOwnerAndroid/blob/main/telegram-bridge/api/telegram-relay.js)
+
+## Panel entry points
+
+- Owner Panel: https://earnreferindia-owner-control-panel.vercel.app/
+- Customer Panel: https://earnreferindia-customer-portal.vercel.app/
+- Worker Panel: https://earnreferindia-worker-portal.vercel.app/
+
+The three web entry points previously returned HTTP 200 for their login pages. This confirms page availability only; it does not confirm successful login or database operations.
+
+## Telegram verification status — 11 December 2026
+
+- The registry currently contains 8 entries: 5 Phase-1 entries and 3 deferred/legacy entries.
+- All five Phase-1 entries are marked as awaiting Telegram permission testing.
+- The current registry setting is `auto_post_default: false`. This is the checked-in value; it has not yet been changed.
+- The deployed Owner Preview endpoint `/api/telegram-relay` previously returned HTTP 404. The relay must be made reachable and checked before test messages can be delivered.
+- No Telegram test message has been sent and no channel has yet been confirmed as receiving a test post.
+- The `@EarnReferIndiaUpdates` entry needs destination confirmation before broadcasting because its intended project/channel ownership has previously been unclear.
+
+## Test message to use after the relay is working
+
+**EarnReferIndia — Channel Connection Test**
+
+यह चैनल कनेक्शन जाँचने के लिए टेस्ट संदेश है। कृपया इसे अभी केवल टेस्टिंग संदेश मानें। कनेक्शन की पुष्टि के बाद ही चैनल को आगे की सेटिंग में शामिल किया जाएगा।
+
+## Working rule
+
+Record each channel as **Pending**, **Message received**, or **Not received** only after an actual delivery check. Do not mark a channel verified from configuration alone. Pin the confirmed test message in each verified channel before proceeding with its final channel setup.
