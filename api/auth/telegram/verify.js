@@ -49,7 +49,9 @@ function createTelegramVerifyHandler(env = process.env, fetchImpl = fetch) {
     }
 
     const origin = req.headers.origin || '';
-    if (env.TELEGRAM_LOGIN_ALLOWED_ORIGIN && origin !== env.TELEGRAM_LOGIN_ALLOWED_ORIGIN) {
+    const allowedOrigins = String(env.TELEGRAM_LOGIN_ALLOWED_ORIGINS || env.TELEGRAM_LOGIN_ALLOWED_ORIGIN || '')
+      .split(',').map(value => value.trim()).filter(Boolean);
+    if (!origin || !allowedOrigins.includes(origin)) {
       return sendJson(res, 403, { error: 'origin_not_allowed' });
     }
 
@@ -110,7 +112,7 @@ function createTelegramVerifyHandler(env = process.env, fetchImpl = fetch) {
         body: JSON.stringify({
           type: 'magiclink',
           email: authUser.email,
-          redirect_to: env.TELEGRAM_LOGIN_REDIRECT_URL || env.TELEGRAM_LOGIN_ALLOWED_ORIGIN
+          redirect_to: origin
         })
       });
       if (!linkResponse.ok) return sendJson(res, 503, { error: 'login_link_generation_failed' });
