@@ -127,7 +127,7 @@ a { color: var(--blue); }</style>
 <script>
 const eriLoginParams=new URLSearchParams(location.search);
 const eriPanelRole=["owner","customer","worker"].includes(eriLoginParams.get("panel"))?eriLoginParams.get("panel"):"owner";
-const eriReturnTo=eriLoginParams.get("return_to")||location.origin+"/";
+const eriReturnTo=eriLoginParams.get("return_to")||location.origin+location.pathname;
 if(eriPanelRole!=="owner"){document.querySelector("#login h1").textContent=eriPanelRole==="customer"?"Customer Telegram Login":"Worker Telegram Login";document.querySelector("#loginForm").classList.add("hidden");document.querySelector("#forgotPassword").classList.add("hidden");}
 window.onEarnReferTelegramAuth = async function(telegramUser){const status=document.getElementById("telegramLoginStatus");status.textContent="Telegram पहचान सत्यापित हो रही है…";try{const r=await fetch("/api/auth/telegram/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({role:eriPanelRole,telegram:telegramUser,return_to:eriReturnTo})});const d=await r.json();if(!r.ok||!d.action_link)throw new Error(d.error||"Telegram login अभी उपलब्ध नहीं है");status.textContent="सत्यापन पूरा। Owner Panel खोल रहे हैं…";location.href=d.action_link}catch(e){status.textContent="Telegram Login: "+(e.message||e)}};
 const eriWidget=document.createElement("script");eriWidget.async=true;eriWidget.src="https://telegram.org/js/telegram-widget.js?22";eriWidget.dataset.telegramLogin="EarnReferIndiaBot";eriWidget.dataset.size="large";eriWidget.dataset.userpic="false";eriWidget.dataset.requestAccess="write";eriWidget.dataset.onauth="onEarnReferTelegramAuth(user)";document.getElementById("telegramLoginWidget").appendChild(eriWidget);
