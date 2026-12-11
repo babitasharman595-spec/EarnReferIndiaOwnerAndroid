@@ -58,7 +58,7 @@
       "workers",
       "customers_primary"
     ],
-    "auto_post_default": false,
+    "auto_post_default": true,
     "require_channel_permission_check": true,
     "prevent_duplicate_posts": true,
     "private_channels_require_numeric_chat_id": true
