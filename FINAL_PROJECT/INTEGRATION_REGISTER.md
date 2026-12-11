@@ -92,3 +92,89 @@ Purpose: make the AI robot report verified project progress and blockers instead
 
 ## 9. Pending additions queue
 New ideas are recorded here first and do not interrupt the committed integration sequence: Personal AI Teacher, configurable 15-day worker training, expanded AI specialist agents, company-device workflows, and further reporting/automation. Previously approved requirements remain in the master project register; implementation is staged by dependency and safety.
+
+
+---
+
+## 2026-12-11 — Consolidated Master Execution Evidence
+
+**Coordinator update:** 2026-12-11 (Asia/Kolkata)  
+**Scope:** Existing EarnReferIndia project only; read-only cloud review and evidence reconciliation. No production or database mutation.
+
+### A. Verified baseline and source authority
+- Existing integration register remains on branch `eri/final-integrated-project-2026-12-10`; this is a draft integration branch, not `main`. This dated appendix is documentation-only.
+- AI Core correction branch: `eri/ai-core-reconciled-2026-12-11`, commit `469463271e5cfb65307cbaaa55b0b83c7af88f04`.
+- Draft PR #19: [AI Core reconciliation and Owner activation fix](https://github.com/babitasharman595-spec/EarnReferIndiaOwnerAndroid/pull/19), base `eri/final-integrated-project-2026-12-10`; open, draft, unmerged.
+- PR #19 includes `ai-core/` Java 17 module, `settings.gradle` inclusion, app dependency, runtime-state coordinator fix and JUnit tests. The provider is still an interface, not a concrete LLM provider.
+- PR #19 Actions run `48645929788` completed SUCCESS; job `149507929406` passed AI Core build + Owner/Customer/Worker debug APK build + package-ID/checksum validation + artifact upload. Artifact `16455402013`, `EarnReferIndia-Panel-APKs-0.2.4-debug`, SHA-256 digest `3420bc49b074afa8125d66ab34bcad7da1c646131ebfc9bb1b68c68b3123a4d1`, expires 2026-12-24. Debug builds only; no device install or login proof.
+- Source files verified by GitHub read-back: `settings.gradle`, `app/build.gradle`, `.github/workflows/build-apk.yml`, `ai-core/build.gradle`, `AIWorkCoordinator.java`, `AIFeatureRegistry.java`, `AIProvider.java`, `AIApprovalPolicy.java`, `AIUsageManager.java`, and `AIWorkCoordinatorRuntimeStateTest.java`. Blob SHAs are recorded in the evidence package.
+- The known AI enabled-state defect has a narrow reversible correction in PR #19: Owner activation adds/removes the feature ID in an explicit runtime enabled set; default remains disabled. This is isolated to a draft feature branch and has passing CI. No merge or deployment performed. Approval/enabled state and quotas remain in-memory, not durable.
+
+### B. AI Features 01–20 — current evidence classification
+Legend: IMPLEMENTED_RUNTIME = working end-to-end runtime with persistence/provider evidence; IMPLEMENTED_UI_ONLY = UI only; PARTIAL = source foundation exists but important connection/persistence/behavior is missing; NOT_CONNECTED = no feature-specific connected runtime/provider found; BLOCKED = cannot verify or proceed because required source/access is missing.
+
+| # | Feature | Classification | Evidence / gap |
+|---:|---|---|---|
+| 01 | AI Work Center | PARTIAL | Owner Preview root contains AI prompt/voice UI; Java coordinator exists and has runtime-state tests. `/ai/` and `/api/ai/tasks` return 404 on inspected Owner Preview deployment. No connected provider. |
+| 02 | Daily Business Report | NOT_CONNECTED | Registry entry only; no report runtime, data adapter or provider. |
+| 03 | Referral Growth Analytics | NOT_CONNECTED | Registry entry only; no AI analytics runtime/provider. |
+| 04 | Fraud & Duplicate Detection | PARTIAL | Registry and `isFraudFlagOnly` policy helper exist; no detection/classification runtime. Human Owner review remains mandatory; no auto suspend/delete/reject. |
+| 05 | Customer Support Assistant | NOT_CONNECTED | Registry entry only; no customer AI runtime/provider. |
+| 06 | Worker Help Assistant | NOT_CONNECTED | Registry entry only; no worker AI runtime/provider. |
+| 07 | Automated Reminder Engine | NOT_CONNECTED | Registry/policy only; no retry/opt-out delivery runtime or persistence. |
+| 08 | Telegram Owner Alerts | NOT_CONNECTED | Approval policy exists; no AI alert generation/delivery adapter. Telegram alerts remain draft-only; auto-post OFF. |
+| 09 | Multi-language Support | PARTIAL | Request DTO carries language; no provider-backed language runtime or tested localization pipeline. |
+| 10 | Campaign & Content Assistant | NOT_CONNECTED | Registry entry only; no AI generation runtime. |
+| 11 | Referral Link & Code Assistant | NOT_CONNECTED | Referral data exists elsewhere; no AI assistant connection. |
+| 12 | Commission Audit Assistant | NOT_CONNECTED | Commission tables exist; no AI audit engine. |
+| 13 | App Health & Error Assistant | PARTIAL | Generic error sanitization/handling exists in AI Core; no app-health diagnosis assistant or connected runtime. |
+| 14 | Staff Training & Knowledge Base | NOT_CONNECTED | Registry entry only; training remains disabled pending separate approval. |
+| 15 | Task Assignment & Follow-up | PARTIAL | Existing `agent_tasks` and handoff routing exist, but no AI recommendation/runtime integration; assignments are not execution. |
+| 16 | Cost & Budget Dashboard | PARTIAL | In-memory usage/quota manager exists; no durable usage ledger or dashboard connection. |
+| 17 | Privacy & Security Watch | PARTIAL | Generic error redaction exists; no continuous privacy/security monitoring runtime. |
+| 18 | Feedback & Satisfaction Analysis | NOT_CONNECTED | Registry entry only; no feedback analysis runtime. |
+| 19 | Retention & Re-engagement Suggestions | NOT_CONNECTED | Registry/policy only; no model/runtime or customer event connection. |
+| 20 | Forecast & Business Planning | NOT_CONNECTED | Registry entry only; no forecasting runtime/provider. |
+
+No feature is classified IMPLEMENTED_RUNTIME or IMPLEMENTED_UI_ONLY as a complete standalone feature. UI is visible inside the Owner root page, but route/API integration is not complete.
+
+### C. Shared Owner/Customer/Worker task-status-reminder-audit contract
+- Existing `agent_tasks` and `agent_handoff_log` are the shared coordination foundation; do not create a second task system.
+- Current `agent_tasks` columns: `id,title,details,assigned_to,status,priority,depends_on,result_notes,created_by,created_at,updated_at,handoff_minutes,handoff_due_at,completion_report,mismatch_report,last_handoff_at`.
+- Current handoff log columns: `id,from_agent,to_agent,task_id,message,what_was_done,what_is_pending,links,created_at`.
+- Missing explicit contract fields: workstream, evidence URL/commit as a typed field, next action, retry state/count, opt-out, last attempted time, last delivered time, and a durable reminder delivery record. Do not add columns or alter schema under this command; draft the contract and seek separate approval before any schema work.
+- Consequential actions require Owner approval. Fraud detection is FLAG_ONLY. Telegram alerts are DRAFT_ONLY; auto-post remains OFF. Training remains disabled.
+
+### D. Current cloud/runtime evidence
+- Supabase project `ravksityhiteskvmwqmf` is ACTIVE_HEALTHY. Active Edge Functions observed: `customer-portal-api` v2, `market-connector-control` v1, `owner-task-handover` v1. None is an AI inference provider. No AI-named or reminder-named public table was found; `agent_tasks` is the only task-named table.
+- Supabase migrations read-only inventory ends with `20261211092854_create_secure_telegram_login_identities`; no migration applied during this run. Supabase branch list was empty.
+- Read-only Supabase advisors report warnings including publicly executable SECURITY DEFINER `referral_code_valid(p_code text)`, disabled leaked-password protection, and RLS initplan performance findings. No remediation was applied.
+- Vercel team has 11 existing projects; no new project created. Latest Owner AI Preview deployment `dpl_HQQJn7VDyhHzLpkTVN6aNnTyFNWd`, commit `d8c24b9c9914702bdcdd3b09c60c3cd01101734b`, READY. Its root returns HTTP 200 and includes Owner login plus AI Work Center prompt/voice UI. `/ai/` returns 404 and `/api/ai/tasks` returns 404. READY is not authenticated acceptance.
+- Existing Vercel General board was inspected. Current task summaries were not claimed by specialist agents. No Chrome desktop/device is connected to Remote Desktop Commander.
+- Dropbox search did not locate a canonical Master Register or EarnReferIndia ZIP under the searched terms. Existing local source ZIPs were retained; no backup was overwritten.
+
+### E. Workstream status and next owner
+| Workstream | Status | Evidence | Dependency / next action |
+|---|---|---|---|
+| AI Core runtime-state defect | DONE (isolated branch only) | PR #19; run 48645929788 SUCCESS | Claude review durable approval/server auth boundary; do not merge without Owner gate. |
+| Concrete AI provider | BLOCKED | Only `AIProvider` interface; no concrete adapter; no AI Edge Function | Claude: identify zero-cost existing provider, if any; no new provider assumption or paid call. |
+| Owner AI Work Center | IN PROGRESS | Owner Preview root UI; route/API 404 | ChatGPT: implement only in existing Preview source once exact source/session contract is confirmed; Chrome QA each slice. |
+| Customer Panel | IN PROGRESS | Existing portal source/Edge Function evidence | ChatGPT: preserve role guard and customer scope; authenticated synthetic QA needed. |
+| Worker Panel | BLOCKED | Earlier source review found missing strict role guard in one deployment source; PR #10 proposes guard | ChatGPT + Claude: reconcile source/guard; no auth/RLS change without approval. |
+| Shared task/reminder/audit contract | BLOCKED (schema extension) | Current tables lack retry/opt-out/delivery fields | ChatGPT drafts contract; Claude reviews; separate Owner approval before schema work. |
+| APK pipeline | DONE (debug build) | Actions run 48645929788; artifact 16455402013 | QA Backup verifies artifact ZIP/checksums; Chrome device test waits for connected real device. |
+| Preview browser QA | BLOCKED/WAITING | Preview root 200; AI routes 404; no connected Chrome device | Chrome: route, screenshot, console and secure-session tests when browser agent claims task. |
+| Backup/source reconciliation | IN PROGRESS | Local ZIP inventories/checksums; GitHub PR/branch list | QA Backup: compare all artifacts by checksum/version before recovery. |
+
+### F. Agent routing and historical step groups
+- Claude: Owner/backend/Android/Gradle/Auth/RLS/Telegram backend review.
+- ChatGPT: Customer/Worker UI and AI coordination.
+- Gemini: Hindi/English content, AI feature review and test-case drafts.
+- Chrome: browser/QA/screenshots/routes and device testing only when a real device is connected.
+- QA Backup: APK/ZIP integrity and checksum comparison.
+- A task/handoff entry is not execution evidence. Each agent must return exact files/URLs, commit/run IDs, tests and artifacts. Latest Supabase handoff log shows no newer agent completion response after 2026-12-09 14:23 UTC.
+- Historical checklist groups 1–4 and 5–8 are not reconstructed here because the complete original checklist wording was not found in the current authoritative register. The integration register does mention Telegram steps 5–8 PR #7, but that does not supply the full original checklist.
+- Engineering execution time is not equated with external-agent/device waiting time.
+
+### Safety confirmation
+This appendix changes documentation on the draft integration branch only. No production deploy/alias change, main merge, database/schema/RLS/Auth/security/secret/webhook/permission mutation, billing, paid API, Telegram send, auto-post enablement, account creation, user-data deletion, or production APK signing/distribution was performed.
