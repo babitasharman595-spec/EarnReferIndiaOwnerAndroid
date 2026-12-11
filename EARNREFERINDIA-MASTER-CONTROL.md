@@ -36,3 +36,11 @@ The three web entry points previously returned HTTP 200 for their login pages. T
 ## Working rule
 
 Record each channel as **Pending**, **Message received**, or **Not received** only after an actual delivery check. Do not mark a channel verified from configuration alone. Pin the confirmed test message in each verified channel before proceeding with its final channel setup.
+
+## Customer Panel recovery — 11 December 2026
+
+- Customer Panel production was redeployed from the latest READY preview build into the production target.
+- New production deployment: `dpl_9b6qXuhc4aH3QeFkLaRFuzucyTLD` (READY).
+- Both production aliases are assigned: `earnreferindia-customer-portal.vercel.app` and `earnreferindia-customer-portal-earn-refer-india.vercel.app`.
+- The production URL and deployment URL both returned HTTP 200 after deployment.
+- This confirms the page is deployed and reachable. Customer credentials, profile-to-auth linkage, and the post-login dashboard still require a real account sign-in test; no credentials were accessed or changed.
