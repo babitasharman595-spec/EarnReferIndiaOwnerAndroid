@@ -4,7 +4,8 @@ export default async function handler(req, res) {
   const base = process.env.EARNREFER_AI_BACKEND_URL || process.env.EARNREFER_BACKEND_URL;
   if (!base) return res.status(503).json({ error: "ai_backend_not_configured" });
   const incoming = new URL(req.url, "https://local.invalid");
-  const path = incoming.pathname.replace(/^\/api\/ai/, "") || "/v1/ai/tasks";
+  const requestedPath = incoming.pathname.replace(/^\/api\/ai/, "") || "/tasks";
+  const path = requestedPath.startsWith("/v1/ai/") ? requestedPath : "/v1/ai" + (requestedPath.startsWith("/") ? requestedPath : "/" + requestedPath);
   if (!path.startsWith("/v1/ai/")) return res.status(404).json({ error: "route_not_allowed" });
   const authorization = req.headers.authorization;
   if (!authorization || !authorization.startsWith("Bearer ")) {
