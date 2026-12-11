@@ -52,7 +52,9 @@ public class MainActivity extends Activity {
         page.addView(progress, new LinearLayout.LayoutParams(-1, 5));
 
         web = new WebView(this);
-        web.addJavascriptInterface(new VoiceBridge(), "EarnReferVoice");
+        if ("owner".equals(BuildConfig.FLAVOR)) {
+            web.addJavascriptInterface(new VoiceBridge(), "EarnReferVoice");
+        }
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -120,6 +122,10 @@ public class MainActivity extends Activity {
     }
 
     private void startVoiceRecognition() {
+        Uri currentPage = web == null || web.getUrl() == null ? null : Uri.parse(web.getUrl());
+        if (currentPage == null || !"earnreferindia-owner-control-panel.vercel.app".equals(currentPage.getHost())) {
+            return;
+        }
         if (android.os.Build.VERSION.SDK_INT >= 23
                 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, AUDIO_PERMISSION_REQUEST);
