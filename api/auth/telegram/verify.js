@@ -4,6 +4,7 @@ const crypto = require('node:crypto');
 
 const ALLOWED_ROLES = new Set(['owner', 'customer', 'worker']);
 const MAX_AUTH_AGE_SECONDS = 300;
+const ROLE_PATHS = { owner: ['/', '/panels/owner/index.html'], customer: ['/', '/panels/customer/index.html'], worker: ['/', '/panels/worker/index.html'] };
 
 function verifyTelegramLogin(data, botToken, nowSeconds = Math.floor(Date.now() / 1000)) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
@@ -73,7 +74,7 @@ function createTelegramVerifyHandler(env = process.env, fetchImpl = fetch) {
     try { returnUrl = new URL(returnTo); } catch (_) { return sendJson(res, 400, { error: 'invalid_return_url' }); }
     const returnOrigins = String(env.TELEGRAM_LOGIN_RETURN_ORIGINS || origin)
       .split(',').map(value => value.trim()).filter(Boolean);
-    if (!returnOrigins.includes(returnUrl.origin) || returnUrl.pathname !== '/' || returnUrl.search || returnUrl.hash) {
+    if (!returnOrigins.includes(returnUrl.origin) || !ROLE_PATHS[role]?.includes(returnUrl.pathname) || returnUrl.search || returnUrl.hash) {
       return sendJson(res, 403, { error: 'return_origin_not_allowed' });
     }
     if (!ALLOWED_ROLES.has(role) || !verifyTelegramLogin(telegram, botToken)) {
@@ -120,7 +121,7 @@ function createTelegramVerifyHandler(env = process.env, fetchImpl = fetch) {
         body: JSON.stringify({
           type: 'magiclink',
           email: authUser.email,
-          redirect_to: returnUrl.origin + '/'
+          redirect_to: returnUrl.origin + returnUrl.pathname
         })
       });
       if (!linkResponse.ok) return sendJson(res, 503, { error: 'login_link_generation_failed' });
