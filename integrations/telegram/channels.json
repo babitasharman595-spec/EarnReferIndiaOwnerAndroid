@@ -5,52 +5,59 @@
       "key": "official",
       "chat_id": "@Earn_Refer_India",
       "purpose": "Official announcements",
-      "status": "identifier_pending_verification"
+      "status": "database_synced_pending_telegram_permission_test"
     },
     {
       "key": "updates",
       "chat_id": "@EarnReferIndiaUpdates",
       "purpose": "Product and project updates",
-      "status": "identifier_pending_verification"
+      "status": "database_synced_pending_telegram_permission_test"
     },
     {
       "key": "offers",
       "chat_id": "@EarnReferIndiaOffers63",
       "purpose": "Offers and promotions",
-      "status": "identifier_pending_verification"
+      "status": "database_synced_pending_telegram_permission_test"
     },
     {
       "key": "workers",
       "chat_id": "@EarnReferIndiaWorkers",
       "purpose": "Worker instructions and opportunities",
-      "status": "identifier_pending_verification"
+      "status": "database_synced_pending_telegram_permission_test"
     },
     {
       "key": "customers_primary",
       "chat_id": "@EarnReferIndiaCustomers36",
       "purpose": "Customer updates and support",
-      "status": "identifier_pending_verification"
+      "status": "database_synced_pending_telegram_permission_test"
     },
     {
       "key": "customers_legacy",
       "chat_id": "@EarnReferIndiaCustomers",
-      "purpose": "Legacy customer channel; verify before use",
-      "status": "identifier_pending_verification"
+      "purpose": "Legacy customer channel; deferred until Phase-2",
+      "status": "phase2_deferred"
     },
     {
       "key": "tips",
       "chat_id": "@ONLINETIPSANDT",
-      "purpose": "Tips and approved cross-posts",
-      "status": "identifier_pending_verification"
+      "purpose": "Tips and approved cross-posts; deferred until Phase-2",
+      "status": "phase2_deferred"
     },
     {
       "key": "legacy_unverified",
       "chat_id": "@EarnReferIndia",
-      "purpose": "Previously configured identifier; verify whether distinct from official channel",
-      "status": "unverified_do_not_autopost"
+      "purpose": "Previously configured identifier; verify before any future use",
+      "status": "phase2_deferred_unverified_do_not_autopost"
     }
   ],
   "policy": {
+    "phase1_scope": [
+      "official",
+      "updates",
+      "offers",
+      "workers",
+      "customers_primary"
+    ],
     "auto_post_default": false,
     "require_channel_permission_check": true,
     "prevent_duplicate_posts": true,
