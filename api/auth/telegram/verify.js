@@ -121,7 +121,7 @@ function createTelegramVerifyHandler(env = process.env, fetchImpl = fetch) {
         body: JSON.stringify({
           type: 'magiclink',
           email: authUser.email,
-          redirect_to: returnUrl.origin + returnUrl.pathname
+          options: { redirectTo: returnUrl.origin + returnUrl.pathname }
         })
       });
       if (!linkResponse.ok) return sendJson(res, 503, { error: 'login_link_generation_failed' });
