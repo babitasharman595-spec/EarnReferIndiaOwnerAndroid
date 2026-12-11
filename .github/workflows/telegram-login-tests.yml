@@ -1,0 +1,20 @@
+name: Telegram Login Gateway Tests
+on:
+  push:
+    branches:
+      - 'eri/**'
+  pull_request:
+    branches:
+      - main
+jobs:
+  telegram-login-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check Telegram API syntax
+        run: node --check api/auth/telegram/verify.js
+      - name: Test Telegram signature verification
+        run: node --test tests/telegram-login.test.cjs
