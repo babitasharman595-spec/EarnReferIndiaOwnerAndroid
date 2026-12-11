@@ -8,6 +8,11 @@ android {
         buildConfig true
     }
 
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
     defaultConfig {
         minSdk 23
         targetSdk 35
@@ -37,4 +42,8 @@ android {
             resValue 'string', 'app_name', 'EarnReferIndia Worker'
         }
     }
+}
+
+dependencies {
+    implementation project(':ai-core')
 }
