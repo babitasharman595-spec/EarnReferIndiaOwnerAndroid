@@ -100,6 +100,7 @@ a { color: var(--blue); }</style>
 <main>
 <section id="login" class="card login">
 <div class="eyebrow">Central management</div><h1>Owner Login</h1><p class="muted">अपने EarnReferIndia Owner खाते से लॉगिन करें।</p>
+<div class="card" style="background:rgba(10,20,36,.55);margin:14px 0"><h2 style="font-size:18px;margin:0 0 8px">Telegram Login</h2><p class="muted">अपने verified Telegram खाते से Owner Panel खोलें।</p><div id="telegramLoginWidget"></div><div id="telegramLoginStatus" class="small" role="status" aria-live="polite"></div></div>
 <form id="loginForm"><label for="email">Owner Email</label><input id="email" type="email" autocomplete="username" required=""><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required=""><button id="loginBtn" class="full" type="submit">Secure Login</button></form>
 <p style="margin:10px 0 0"><a href="#" id="forgotPassword">Forgot password? / पासवर्ड रीसेट करें</a></p>
 <section id="recoveryBox" class="hidden" style="margin-top:16px"><h2 style="font-size:20px">Owner Password Reset</h2><p class="muted">अपने Owner Email पर Reset Link भेजें। लिंक खोलकर नया Password सेट करें।</p>
@@ -110,16 +111,57 @@ a { color: var(--blue); }</style>
 </section>
 <section id="dash" class="hidden">
 <div class="eyebrow">Owner Control Panel</div><h1 id="hello">Owner</h1>
+<section class="card" id="aiWorkCenter" aria-labelledby="aiWorkCenterTitle">
+<h2 id="aiWorkCenterTitle">AI Work Center · Voice Command</h2>
+<p class="muted">हिंदी में बोलकर या लिखकर AI को एक काम दें। यह Preview परीक्षण है; AI केवल सलाह और ड्राफ्ट देगा।</p>
+<label for="aiPrompt">आपका काम / Your task</label>
+<textarea id="aiPrompt" maxlength="4000" placeholder="उदाहरण: आज के लंबित काम और अगले कदम बताइए।"></textarea>
+<div class="row"><button type="button" id="startVoiceBtn">🎙 बोलकर काम बताएं</button><button type="button" id="runAiBtn" class="sec">AI को काम दें</button></div>
+<div id="aiStatus" class="small" role="status" aria-live="polite"></div>
+<pre id="aiOutput" class="item" style="white-space:pre-wrap;overflow-wrap:anywhere;min-height:36px" aria-live="polite"></pre>
+</section>
 <div class="tabs" id="tabs"></div>
 <div class="card" id="view"></div>
 </section>
 </main>
+<script>
+const eriLoginParams=new URLSearchParams(location.search);
+const eriPanelRole=["owner","customer","worker"].includes(eriLoginParams.get("panel"))?eriLoginParams.get("panel"):"owner";
+const eriReturnTo=eriLoginParams.get("return_to")||location.origin+location.pathname;
+if(eriPanelRole!=="owner"){document.querySelector("#login h1").textContent=eriPanelRole==="customer"?"Customer Telegram Login":"Worker Telegram Login";document.querySelector("#loginForm").classList.add("hidden");document.querySelector("#forgotPassword").classList.add("hidden");}
+window.onEarnReferTelegramAuth = async function(telegramUser){const status=document.getElementById("telegramLoginStatus");status.textContent="Telegram पहचान सत्यापित हो रही है…";try{const r=await fetch("/api/auth/telegram/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({role:eriPanelRole,telegram:telegramUser,return_to:eriReturnTo})});const d=await r.json();if(!r.ok||!d.action_link)throw new Error(d.error||"Telegram login अभी उपलब्ध नहीं है");status.textContent="सत्यापन पूरा। Owner Panel खोल रहे हैं…";location.href=d.action_link}catch(e){status.textContent="Telegram Login: "+(e.message||e)}};
+const eriTelegramHost="earnreferindia-owner-control-panel.vercel.app";const eriTelegramStatus=document.getElementById("telegramLoginStatus");if(location.hostname!==eriTelegramHost){eriTelegramStatus.textContent="Preview लिंक पर Telegram Login सक्रिय नहीं है। Owner खाते से Email और Password द्वारा लॉगिन करें।";}else{const eriWidget=document.createElement("script");eriWidget.async=true;eriWidget.src="https://telegram.org/js/telegram-widget.js?22";eriWidget.dataset.telegramLogin="EarnReferIndiaBot";eriWidget.dataset.size="large";eriWidget.dataset.userpic="false";eriWidget.dataset.requestAccess="write";eriWidget.dataset.onauth="onEarnReferTelegramAuth(user)";document.getElementById("telegramLoginWidget").appendChild(eriWidget);}
+</script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.56.0/+esm';
 const sb=createClient('https://ravksityhiteskvmwqmf.supabase.co','sb_publishable_zBAvuD0FfyAZsvSMFDWH3w_Q8IzEFQx',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TABS=['Overview','Registrations','Workers','Customers','Leads','Commissions','Notes','Channels'];
+const aiStatus=$('aiStatus'), aiPrompt=$('aiPrompt'), aiOutput=$('aiOutput');
+function setAIStatus(message,isError=false){aiStatus.textContent=message;aiStatus.className=isError?'err':'small'}
+window.addEventListener('eri:voice-result',event=>{if(event.detail?.text){aiPrompt.value=event.detail.text;setAIStatus('आवाज़ से टेक्स्ट प्राप्त हुआ। अब AI को काम दें।')}});
+$('startVoiceBtn').addEventListener('click',()=>{
+ if(window.EarnReferVoice?.startListening){window.EarnReferVoice.startListening();setAIStatus('माइक्रोफोन चालू हो रहा है…');return}
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){setAIStatus('इस ब्राउज़र में Voice सुविधा उपलब्ध नहीं है। कृपया लिखकर काम दें।',true);return}
+ const recognition=new Recognition();recognition.lang='hi-IN';recognition.interimResults=false;recognition.maxAlternatives=1;
+ recognition.onresult=e=>{aiPrompt.value=e.results?.[0]?.[0]?.transcript||'';setAIStatus('आवाज़ से टेक्स्ट प्राप्त हुआ। अब AI को काम दें।')};
+ recognition.onerror=()=>setAIStatus('आवाज़ नहीं मिल पाई। माइक्रोफोन अनुमति जाँचें या लिखकर दें।',true);
+ recognition.start();setAIStatus('सुन रहा हूँ… अब बोलिए।');
+});
+$('runAiBtn').addEventListener('click',async()=>{
+ const prompt=aiPrompt.value.trim();if(!prompt){setAIStatus('पहले अपना काम लिखें या बोलें।',true);return}
+ const button=$('runAiBtn');button.disabled=true;aiOutput.textContent='';setAIStatus('AI से Preview अनुरोध भेजा जा रहा है…');
+ try{
+  const {data:{session}}=await sb.auth.getSession();if(!session?.access_token)throw new Error('Owner session नहीं मिला। दोबारा Login करें।');
+  const response=await fetch('/api/ai/execute',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({featureId:'AI_WORK_CENTER',prompt,language:'hi'})});
+  const payload=await response.json().catch(()=>({error:'invalid_response'}));
+  if(!response.ok)throw new Error(payload.error||('HTTP '+response.status));
+  aiOutput.textContent=payload.output||'कोई उत्तर नहीं मिला।';setAIStatus('AI ने उत्तर दिया। Request: '+(payload.requestId||'recorded'));
+ }catch(error){setAIStatus('AI अभी चालू नहीं हुआ: '+(error.message||error),true)}
+ finally{button.disabled=false}
+});
 let user=null,cur='Overview';
 const fmt=d=>d?new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'';
 function tbl(rows,cols){if(!rows.length)return '<p class="muted">अभी कोई रिकॉर्ड नहीं है।</p>';return '<div class="scroll"><table><tr>'+cols.map(c=>'<th>'+esc(c[1])+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+esc(r[c[0]])+'</td>').join('')+'</tr>').join('')+'</table></div>'}
