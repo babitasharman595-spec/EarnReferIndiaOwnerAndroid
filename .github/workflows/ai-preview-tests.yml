@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: ['eri/voice-ai-execution-preview-2026-12-11']
+    branches: ['eri/voice-ai-execution-preview-2026-12-11', 'eri/voice-ai-preview-mainline-2026-12-11']
 permissions:
   contents: read
 jobs:
