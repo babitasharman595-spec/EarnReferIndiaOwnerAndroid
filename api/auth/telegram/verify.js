@@ -49,10 +49,10 @@ function createTelegramVerifyHandler(env = process.env, fetchImpl = fetch) {
     }
 
     const origin = req.headers.origin || '';
-    const allowedOrigins = String(env.TELEGRAM_LOGIN_ALLOWED_ORIGINS || env.TELEGRAM_LOGIN_ALLOWED_ORIGIN || '')
+    const gatewayOrigins = String(env.TELEGRAM_LOGIN_GATEWAY_ORIGINS || env.TELEGRAM_LOGIN_ALLOWED_ORIGIN || '')
       .split(',').map(value => value.trim()).filter(Boolean);
-    if (!origin || !allowedOrigins.includes(origin)) {
-      return sendJson(res, 403, { error: 'origin_not_allowed' });
+    if (!origin || !gatewayOrigins.includes(origin)) {
+      return sendJson(res, 403, { error: 'gateway_origin_not_allowed' });
     }
 
     const botToken = env.TELEGRAM_BOT_TOKEN;
@@ -68,6 +68,14 @@ function createTelegramVerifyHandler(env = process.env, fetchImpl = fetch) {
 
     const role = String(body.role || '');
     const telegram = body.telegram;
+    const returnTo = String(body.return_to || origin + '/');
+    let returnUrl;
+    try { returnUrl = new URL(returnTo); } catch (_) { return sendJson(res, 400, { error: 'invalid_return_url' }); }
+    const returnOrigins = String(env.TELEGRAM_LOGIN_RETURN_ORIGINS || origin)
+      .split(',').map(value => value.trim()).filter(Boolean);
+    if (!returnOrigins.includes(returnUrl.origin) || returnUrl.pathname !== '/' || returnUrl.search || returnUrl.hash) {
+      return sendJson(res, 403, { error: 'return_origin_not_allowed' });
+    }
     if (!ALLOWED_ROLES.has(role) || !verifyTelegramLogin(telegram, botToken)) {
       return sendJson(res, 401, { error: 'telegram_identity_not_verified' });
     }
@@ -112,7 +120,7 @@ function createTelegramVerifyHandler(env = process.env, fetchImpl = fetch) {
         body: JSON.stringify({
           type: 'magiclink',
           email: authUser.email,
-          redirect_to: origin
+          redirect_to: returnUrl.origin + '/'
         })
       });
       if (!linkResponse.ok) return sendJson(res, 503, { error: 'login_link_generation_failed' });
