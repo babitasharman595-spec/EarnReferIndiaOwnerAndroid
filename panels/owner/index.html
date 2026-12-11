@@ -100,7 +100,7 @@ a { color: var(--blue); }</style>
 <main>
 <section id="login" class="card login">
 <div class="eyebrow">Central management</div><h1>Owner Login</h1><p class="muted">अपने EarnReferIndia Owner खाते से लॉगिन करें।</p>
-<form id="loginForm"><label for="email">Owner Email</label><input id="email" type="email" autocomplete="username" required=""><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required=""><button id="loginBtn" class="full" type="submit">Secure Login</button></form>
+<div class="card" style="background:rgba(10,20,36,.55);margin:14px 0"><h2 style="font-size:18px;margin:0 0 8px">Telegram Login</h2><p class="muted">अपने verified Telegram खाते से Owner Panel खोलें।</p><div id="telegramLoginWidget"></div><div id="telegramLoginStatus" class="small" role="status" aria-live="polite"></div></div>\n<form id="loginForm"><label for="email">Owner Email</label><input id="email" type="email" autocomplete="username" required=""><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required=""><button id="loginBtn" class="full" type="submit">Secure Login</button></form>
 <p style="margin:10px 0 0"><a href="#" id="forgotPassword">Forgot password? / पासवर्ड रीसेट करें</a></p>
 <section id="recoveryBox" class="hidden" style="margin-top:16px"><h2 style="font-size:20px">Owner Password Reset</h2><p class="muted">अपने Owner Email पर Reset Link भेजें। लिंक खोलकर नया Password सेट करें।</p>
 <form id="recoveryRequestForm"><label for="recoveryEmail">Owner Email</label><input id="recoveryEmail" type="email" autocomplete="username" required><button id="recoverySendBtn" class="full" type="submit">Send Reset Link</button></form>
@@ -123,7 +123,7 @@ a { color: var(--blue); }</style>
 <div class="card" id="view"></div>
 </section>
 </main>
-<script type="module">
+<script async src="https://telegram.org/js/telegram-widget.js?22" data-telegram-login="EarnReferIndiaBot" data-size="large" data-userpic="false" data-request-access="write" data-onauth="onEarnReferTelegramAuth(user)"></script>\n<script>\nwindow.onEarnReferTelegramAuth = async function(telegramUser){const status=document.getElementById("telegramLoginStatus");status.textContent="Telegram पहचान सत्यापित हो रही है…";try{const r=await fetch("/api/auth/telegram/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({role:"owner",telegram:telegramUser})});const d=await r.json();if(!r.ok||!d.action_link)throw new Error(d.error||"Telegram login अभी उपलब्ध नहीं है");status.textContent="सत्यापन पूरा। Owner Panel खोल रहे हैं…";location.href=d.action_link}catch(e){status.textContent="Telegram Login: "+(e.message||e)}};\n</script>\n<script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.56.0/+esm';
 const sb=createClient('https://ravksityhiteskvmwqmf.supabase.co','sb_publishable_zBAvuD0FfyAZsvSMFDWH3w_Q8IzEFQx',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
