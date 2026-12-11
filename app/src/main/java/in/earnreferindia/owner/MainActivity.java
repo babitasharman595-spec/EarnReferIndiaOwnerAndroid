@@ -9,12 +9,21 @@ import android.webkit.*;
 import android.net.Uri;
 import android.content.Intent;
 import android.widget.*;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import org.json.JSONObject;
+import java.util.ArrayList;
 
 public class MainActivity extends Activity {
     private FrameLayout root;
     private WebView web;
     private ProgressBar progress;
     private View errorView;
+    private SpeechRecognizer speechRecognizer;
+    private static final int AUDIO_PERMISSION_REQUEST = 4107;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -43,6 +52,7 @@ public class MainActivity extends Activity {
         page.addView(progress, new LinearLayout.LayoutParams(-1, 5));
 
         web = new WebView(this);
+        web.addJavascriptInterface(new VoiceBridge(), "EarnReferVoice");
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -100,6 +110,70 @@ public class MainActivity extends Activity {
         page.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         root.addView(page, new FrameLayout.LayoutParams(-1, -1));
         web.loadUrl(url);
+    }
+
+    private final class VoiceBridge {
+        @JavascriptInterface
+        public void startListening() {
+            runOnUiThread(() -> startVoiceRecognition());
+        }
+    }
+
+    private void startVoiceRecognition() {
+        if (android.os.Build.VERSION.SDK_INT >= 23
+                && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, AUDIO_PERMISSION_REQUEST);
+            return;
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            Toast.makeText(this, "इस डिवाइस पर Voice Recognition उपलब्ध नहीं है।", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (speechRecognizer != null) {
+            speechRecognizer.destroy();
+            speechRecognizer = null;
+        }
+        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
+        speechRecognizer.setRecognitionListener(new RecognitionListener() {
+            @Override public void onReadyForSpeech(Bundle params) {
+                Toast.makeText(MainActivity.this, "सुन रहा हूँ… अब बोलिए।", Toast.LENGTH_SHORT).show();
+            }
+            @Override public void onBeginningOfSpeech() { }
+            @Override public void onRmsChanged(float rmsdB) { }
+            @Override public void onBufferReceived(byte[] buffer) { }
+            @Override public void onEndOfSpeech() { }
+            @Override public void onError(int error) {
+                Toast.makeText(MainActivity.this, "आवाज़ नहीं मिल पाई। दोबारा कोशिश करें।", Toast.LENGTH_SHORT).show();
+            }
+            @Override public void onResults(Bundle results) {
+                ArrayList<String> matches = results == null ? null
+                        : results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                if (matches == null || matches.isEmpty() || web == null) return;
+                String quoted = JSONObject.quote(matches.get(0));
+                web.evaluateJavascript("window.dispatchEvent(new CustomEvent('eri:voice-result',{detail:{text:"
+                        + quoted + "}}));", null);
+            }
+            @Override public void onPartialResults(Bundle partialResults) { }
+            @Override public void onEvent(int eventType, Bundle params) { }
+        });
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN");
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "hi-IN");
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+        speechRecognizer.startListening(intent);
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == AUDIO_PERMISSION_REQUEST) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startVoiceRecognition();
+            } else {
+                Toast.makeText(this, "Voice सुविधा के लिए Microphone अनुमति आवश्यक है।", Toast.LENGTH_LONG).show();
+            }
+        }
     }
 
     private boolean routeUrl(Uri uri) {
@@ -179,6 +253,11 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (speechRecognizer != null) {
+            speechRecognizer.cancel();
+            speechRecognizer.destroy();
+            speechRecognizer = null;
+        }
         if (web != null) {
             web.stopLoading();
             web.destroy();
