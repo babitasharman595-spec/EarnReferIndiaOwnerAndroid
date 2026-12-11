@@ -166,6 +166,12 @@ No feature is classified IMPLEMENTED_RUNTIME or IMPLEMENTED_UI_ONLY as a complet
 | Preview browser QA | BLOCKED/WAITING | Preview root 200; AI routes 404; no connected Chrome device | Chrome: route, screenshot, console and secure-session tests when browser agent claims task. |
 | Backup/source reconciliation | IN PROGRESS | Local ZIP inventories/checksums; GitHub PR/branch list | QA Backup: compare all artifacts by checksum/version before recovery. |
 
+### Task-board snapshot — 2026-12-11
+- Supabase `agent_tasks` snapshot: 47 rows total — 37 blocked, 6 in_progress, 2 todo, 2 done. Relevant current states: #59 Claude AI audit IN_PROGRESS; #60 Gemini bilingual QA IN_PROGRESS; #61 ChatGPT AI Work Center IN_PROGRESS; #62 Chrome QA TODO/dependent on #61; #5 Customer UI IN_PROGRESS; #4 Worker UI TODO/dependent on #5; #45 Owner identity BLOCKED; #54 Android source completeness BLOCKED.
+- Latest handoff log record remains #125 at 2026-12-09 14:23:34 UTC; no later agent completion response was found. These handoff/task rows do not prove agent execution or claim.
+- Current `agent_roles` directory lists Claude, ChatGPT, Gemini and Chrome. QA Backup is not registered as an agent role in this project directory; keep APK/ZIP verification marked WAITING until an available reviewer returns evidence.
+- Vercel General board was inspected; foundational workstream tasks are present but no specialist agent claim or completion evidence was verified in this run.
+
 ### F. Agent routing and historical step groups
 - Claude: Owner/backend/Android/Gradle/Auth/RLS/Telegram backend review.
 - ChatGPT: Customer/Worker UI and AI coordination.
