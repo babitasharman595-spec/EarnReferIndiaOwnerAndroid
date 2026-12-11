@@ -19,7 +19,7 @@ Content-Type: application/json
 - SUPABASE_ANON_KEY: existing publishable/anon key used for Auth user verification.
 - AI_GATEWAY_MODEL: exact provider/model ID selected from the live AI Gateway model catalog.
 - AI_GATEWAY_API_KEY: Gateway key, OR use VERCEL_OIDC_TOKEN where the Vercel deployment provides it.
-- EARNREFER_AI_ENABLED_FEATURES: comma-separated allow-list of features explicitly enabled by the Owner for Preview. Empty/missing means every feature stays disabled.
+- EARNREFER_AI_ENABLED_FEATURES: comma-separated allow-list of features that may be activated only after explicit Owner approval for Preview. This is an environment-level gate, not yet a dashboard toggle. Empty/missing means every feature stays disabled.
 
 Never commit credentials or paste them into chat. Configure them only through the approved Preview secret/environment manager. No paid Gateway key or budget is created by this code.
 
