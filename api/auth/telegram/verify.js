@@ -99,13 +99,18 @@ function createTelegramVerifyHandler(env = process.env, fetchImpl = fetch) {
         return sendJson(res, 403, { error: 'panel_role_mismatch' });
       }
 
+      const authUserResponse = await fetchImpl(base + '/auth/v1/admin/users/' + encodeURIComponent(identities[0].auth_user_id), { headers });
+      if (!authUserResponse.ok) return sendJson(res, 503, { error: 'auth_user_lookup_failed' });
+      const authUser = await authUserResponse.json();
+      if (!authUser?.email) return sendJson(res, 403, { error: 'linked_auth_email_missing' });
+
       const linkResponse = await fetchImpl(base + '/auth/v1/admin/generate_link', {
         method: 'POST',
         headers,
         body: JSON.stringify({
           type: 'magiclink',
-          user_id: identities[0].auth_user_id,
-          options: { redirectTo: env.TELEGRAM_LOGIN_REDIRECT_URL || env.TELEGRAM_LOGIN_ALLOWED_ORIGIN }
+          email: authUser.email,
+          redirect_to: env.TELEGRAM_LOGIN_REDIRECT_URL || env.TELEGRAM_LOGIN_ALLOWED_ORIGIN
         })
       });
       if (!linkResponse.ok) return sendJson(res, 503, { error: 'login_link_generation_failed' });
