@@ -9,14 +9,14 @@ export function createAIExecuteHandler({ fetchImpl = fetch, env = process.env } 
     if (req.method !== 'POST') return json(res, 405, { error: 'method_not_allowed' });
     if (env.VERCEL_ENV === 'production') return json(res, 403, { error: 'preview_only' });
     const authorization = req.headers?.authorization || '';
-    const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
+    const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
     if (!tokenMatch) return json(res, 401, { error: 'authentication_required' });
     const supabaseUrl = env.SUPABASE_URL;
     const supabaseAnonKey = env.SUPABASE_ANON_KEY;
     if (!supabaseUrl || !supabaseAnonKey) return json(res, 503, { error: 'auth_backend_not_configured' });
     let identityResponse;
     try {
-      identityResponse = await fetchImpl(supabaseUrl.replace(/\\/+$/, '') + '/auth/v1/user', {
+      identityResponse = await fetchImpl(supabaseUrl.replace(/\/+$/, '') + '/auth/v1/user', {
         method: 'GET', headers: { apikey: supabaseAnonKey, Authorization: 'Bearer ' + tokenMatch[1] }
       });
     } catch { return json(res, 502, { error: 'identity_service_unavailable' }); }
@@ -43,7 +43,7 @@ export function createAIExecuteHandler({ fetchImpl = fetch, env = process.env } 
         method: 'POST', headers: { Authorization: 'Bearer ' + gatewayToken, 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ model, messages: [
           { role: 'system', content: systemPrompt },
-          { role: 'user', content: 'Language: ' + validation.language + '\\n\\n' + validation.prompt }
+          { role: 'user', content: 'Language: ' + validation.language + '\n\n' + validation.prompt }
         ], max_tokens: 800, temperature: 0.2, stream: false })
       });
     } catch { return json(res, 502, { error: 'ai_provider_unavailable' }); }
