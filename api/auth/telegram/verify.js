@@ -121,4 +121,7 @@ function createTelegramVerifyHandler(env = process.env, fetchImpl = fetch) {
   };
 }
 
-module.exports = { createTelegramVerifyHandler, verifyTelegramLogin };
+const handler = createTelegramVerifyHandler();
+handler.createTelegramVerifyHandler = createTelegramVerifyHandler;
+handler.verifyTelegramLogin = verifyTelegramLogin;
+module.exports = handler;
