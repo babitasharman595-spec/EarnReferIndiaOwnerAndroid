@@ -106,9 +106,19 @@ function createTelegramVerifyHandler(env = process.env, fetchImpl = fetch) {
       const profileResponse = await fetchImpl(profileUrl, { headers });
       if (!profileResponse.ok) return sendJson(res, 503, { error: 'profile_lookup_failed' });
       const profiles = await profileResponse.json();
-      if (!Array.isArray(profiles) || profiles.length !== 1 || profiles[0].role !== role) {
+      if (!Array.isArray(profiles) || profiles.length !== 1) {
         return sendJson(res, 403, { error: 'panel_role_mismatch' });
       }
+      let roleAllowed = profiles[0].role === role;
+      if (role === 'worker' && !roleAllowed) {
+        const workerUrl = base + '/rest/v1/workers?select=id'
+          + '&auth_user_id=eq.' + encodeURIComponent(identities[0].auth_user_id) + '&limit=1';
+        const workerResponse = await fetchImpl(workerUrl, { headers });
+        if (!workerResponse.ok) return sendJson(res, 503, { error: 'worker_profile_lookup_failed' });
+        const workers = await workerResponse.json();
+        roleAllowed = Array.isArray(workers) && workers.length === 1;
+      }
+      if (!roleAllowed) return sendJson(res, 403, { error: 'panel_role_mismatch' });
 
       const authUserResponse = await fetchImpl(base + '/auth/v1/admin/users/' + encodeURIComponent(identities[0].auth_user_id), { headers });
       if (!authUserResponse.ok) return sendJson(res, 503, { error: 'auth_user_lookup_failed' });
