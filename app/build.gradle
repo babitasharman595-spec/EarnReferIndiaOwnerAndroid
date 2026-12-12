@@ -11,8 +11,8 @@ android {
     defaultConfig {
         minSdk 23
         targetSdk 35
-        versionCode 6
-        versionName '0.2.4-preview'
+        versionCode 7
+        versionName '0.2.5'
     }
 
     flavorDimensions += 'panel'
@@ -21,19 +21,19 @@ android {
         owner {
             dimension 'panel'
             applicationId 'in.earnreferindia.owner'
-            buildConfigField 'String', 'PANEL_URL', '"https://earnreferindia-owner-control-panel.vercel.app/"'
+            buildConfigField 'String', 'PANEL_URL', '"https://earnreferindia-owner-control-panel.vercel.app/panels/owner/index.html"'
             resValue 'string', 'app_name', 'EarnReferIndia Owner'
         }
         customer {
             dimension 'panel'
             applicationId 'in.earnreferindia.customer'
-            buildConfigField 'String', 'PANEL_URL', '"https://earnreferindia-customer-portal.vercel.app/"'
+            buildConfigField 'String', 'PANEL_URL', '"https://earnreferindia-owner-control-panel.vercel.app/panels/customer/index.html"'
             resValue 'string', 'app_name', 'EarnReferIndia Customer'
         }
         worker {
             dimension 'panel'
             applicationId 'in.earnreferindia.worker'
-            buildConfigField 'String', 'PANEL_URL', '"https://earnreferindia-worker-portal.vercel.app/"'
+            buildConfigField 'String', 'PANEL_URL', '"https://earnreferindia-owner-control-panel.vercel.app/panels/worker/index.html"'
             resValue 'string', 'app_name', 'EarnReferIndia Worker'
         }
     }

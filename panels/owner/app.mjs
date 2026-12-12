@@ -1,6 +1,8 @@
 /* Extracted from deployed owner panel HTML. Script block 1; attributes: type="module" */
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.56.0/+esm';
+import { createTelegramAuth } from '../shared/telegram-auth.js';
 const sb=createClient('https://ravksityhiteskvmwqmf.supabase.co','sb_publishable_zBAvuD0FfyAZsvSMFDWH3w_Q8IzEFQx',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const telegramAuth=createTelegramAuth('owner');
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TABS=['Overview','Registrations','Workers','Customers','Leads','Commissions','Notes','Channels'];
@@ -9,7 +11,6 @@ const fmt=d=>d?new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:
 function tbl(rows,cols){if(!rows.length)return '<p class="muted">अभी कोई रिकॉर्ड नहीं है।</p>';return '<div class="scroll"><table><tr>'+cols.map(c=>'<th>'+esc(c[1])+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+esc(r[c[0]])+'</td>').join('')+'</tr>').join('')+'</table></div>'}
 async function rows(t,order='created_at'){const {data,error}=await sb.from(t).select('*').order(order,{ascending:false}).limit(200);if(error)throw error;return data||[]}
 async function enter(u){
- if(u.app_metadata?.role!=='owner'){await sb.auth.signOut();throw new Error('यह खाता Owner access के लिए अधिकृत नहीं है।')}
  const {data:p,error}=await sb.from('profiles').select('role,display_name').eq('id',u.id).single();
  if(error||p?.role!=='owner'){await sb.auth.signOut();throw new Error('Owner profile सत्यापित नहीं हो सका।')}
  user=u;$('hello').textContent=p.display_name||'Owner';
@@ -79,38 +80,12 @@ $('view').addEventListener('click',async e=>{
  }
 });
 
-// Owner self-service password recovery. Existing owner role checks remain unchanged.
-const recoveryBox=$('recoveryBox'),recoveryRequestForm=$('recoveryRequestForm'),recoverySetForm=$('recoverySetForm'),recoveryMessage=$('recoveryMessage');
-function recoveryView(mode){
- $('loginForm').classList.toggle('hidden',mode!=='login');
- $('forgotPassword').classList.toggle('hidden',mode!=='login');
- recoveryBox.classList.toggle('hidden',mode==='login');
- recoveryRequestForm.classList.toggle('hidden',mode!=='request');
- recoverySetForm.classList.toggle('hidden',mode!=='set');
- recoveryMessage.textContent='';
-}
-$('forgotPassword').addEventListener('click',e=>{e.preventDefault();$('recoveryEmail').value=$('email').value.trim();recoveryView('request')});
-$('backToLogin').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);recoveryView('login')});
-recoveryRequestForm.addEventListener('submit',async e=>{
- e.preventDefault();const b=$('recoverySendBtn');b.disabled=true;b.textContent='Sending…';recoveryMessage.className='';
- try{const {error}=await sb.auth.resetPasswordForEmail($('recoveryEmail').value.trim(),{redirectTo:location.origin+location.pathname});if(error)throw error;
- recoveryMessage.className='success';recoveryMessage.textContent='यदि यह Owner Email मान्य है, तो Reset Link भेज दिया गया है। Inbox और Spam जाँचें。';
- }catch(err){recoveryMessage.className='err';recoveryMessage.textContent=err.message||'Reset Link नहीं भेजा जा सका।'}finally{b.disabled=false;b.textContent='Send Reset Link'}
+$('telegramLoginBtn').addEventListener('click',async()=>{
+ const b=$('telegramLoginBtn');b.disabled=true;
+ try{await telegramAuth.signIn()}catch(e){$('loginError').textContent=e.message||'Telegram login शुरू नहीं हो सका।';b.disabled=false}
 });
-recoverySetForm.addEventListener('submit',async e=>{
- e.preventDefault();const p=$('newOwnerPassword').value,c=$('confirmOwnerPassword').value,b=$('saveOwnerPassword');
- if(p.length<8){recoveryMessage.className='err';recoveryMessage.textContent='Password कम से कम 8 अक्षर का होना चाहिए।';return}
- if(p!==c){recoveryMessage.className='err';recoveryMessage.textContent='दोनों Password एक जैसे नहीं हैं।';return}
- b.disabled=true;b.textContent='Saving…';
- try{const {error}=await sb.auth.updateUser({password:p});if(error)throw error;
- recoveryMessage.className='success';recoveryMessage.textContent='Password सफलतापूर्वक बदल गया। अब नए Password से Login करें।';
- await sb.auth.signOut();history.replaceState(null,'',location.pathname+location.search);recoverySetForm.reset();window.setTimeout(()=>recoveryView('login'),1200);
- }catch(err){recoveryMessage.className='err';recoveryMessage.textContent=err.message||'Password अपडेट नहीं हुआ।'}finally{b.disabled=false;b.textContent='Save New Password'}
-});
-if(location.hash.includes('type=recovery'))recoveryView('set');
-
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';$('loginBtn').disabled=true;$('loginBtn').textContent='Checking…';
- try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await enter(data.user)}catch(err){$('loginError').textContent=err.message||'Login failed'}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Secure Login'}});
-$('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+$('logoutBtn').addEventListener('click',async()=>{await telegramAuth.signOut()});
+const verified=await telegramAuth.getVerifiedUser();
+if(verified){try{await enter(verified.user)}catch(e){$('loginError').textContent=e.message}}
 const {data:{session}}=await sb.auth.getSession();
 if(session){try{await enter(session.user)}catch(e){$('loginError').textContent=e.message}}
