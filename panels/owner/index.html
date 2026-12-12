@@ -96,13 +96,13 @@ a { color: var(--blue); }</style>
 
 </head>
 <body>
-<header><div class="brand">EarnRefer<span>India</span></div><div style="display:flex;gap:8px;align-items:center"><span class="tag">OWNER CONTROL</span><button id="telegramLinkBtn" class="sec hidden" type="button">Connect Telegram</button><button id="logoutBtn" class="sec hidden">Logout</button></div></header>
+<header><div class="brand">EarnRefer<span>India</span></div><div style="display:flex;gap:8px;align-items:center"><span class="tag">OWNER CONTROL</span><button id="logoutBtn" class="sec hidden">Logout</button></div></header>
 <main>
 <section id="login" class="card login">
 <div class="eyebrow">Central management</div><h1>Owner Login</h1><p class="muted">अपने EarnReferIndia Owner खाते से लॉगिन करें।</p>
 <form id="loginForm"><label for="email">Owner Email</label><input id="email" type="email" autocomplete="username" required=""><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required=""><button id="loginBtn" class="full" type="submit">Secure Login</button></form>
-<button id="telegramLoginBtn" class="full" type="button">Continue with Telegram</button>
-<p class="small">पहली बार: अपने मौजूदा Owner खाते में लॉगिन करके Telegram एक बार जोड़ें। इसके बाद Telegram से लॉगिन कर सकेंगे।</p>
+<div id="telegramLoginWidget" style="margin-top:16px;text-align:center"></div>
+<p class="small">Telegram से लॉगिन के लिए आपका Telegram खाता Owner खाते से जुड़ा होना चाहिए। जुड़ा न हो तो तब तक Email/Password से लॉगिन करें।</p>
 <div id="telegramLoginMessage" class="err" role="status" aria-live="polite"></div>
 <p style="margin:10px 0 0"><a href="#" id="forgotPassword">Forgot password? / पासवर्ड रीसेट करें</a></p>
 <section id="recoveryBox" class="hidden" style="margin-top:16px"><h2 style="font-size:20px">Owner Password Reset</h2><p class="muted">अपने Owner Email पर Reset Link भेजें। लिंक खोलकर नया Password सेट करें।</p>
@@ -131,7 +131,7 @@ async function enter(u){
  if(u.app_metadata?.role!=='owner'){await sb.auth.signOut();throw new Error('यह खाता Owner access के लिए अधिकृत नहीं है।')}
  const {data:p,error}=await sb.from('profiles').select('role,display_name').eq('id',u.id).single();
  if(error||p?.role!=='owner'){await sb.auth.signOut();throw new Error('Owner profile सत्यापित नहीं हो सका।')}
- user=u;$('hello').textContent=p.display_name||'Owner';$('telegramLinkBtn').classList.remove('hidden');
+ user=u;$('hello').textContent=p.display_name||'Owner';
  $('login').classList.add('hidden');$('dash').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
  $('tabs').innerHTML=TABS.map(t=>'<button data-tab="'+t+'">'+t+'</button>').join('');
  show('Overview');
@@ -228,27 +228,38 @@ recoverySetForm.addEventListener('submit',async e=>{
 });
 if(location.hash.includes('type=recovery'))recoveryView('set');
 
-// Telegram is the preferred sign-in method. Keep email login only for the one-time identity link and recovery fallback.
-$('telegramLoginBtn').addEventListener('click',async()=>{
- const b=$('telegramLoginBtn'),m=$('telegramLoginMessage');
- b.disabled=true;m.className='err';m.textContent='Telegram पर सुरक्षित रूप से भेजा जा रहा है…';
+// Telegram Login Widget (existing @EarnReferIndiaBot flow). The Telegram identity is verified on the server
+// at /api/auth/telegram/verify, which also checks the linked Owner role before issuing a sign-in link.
+// The widget works only on the one domain registered with BotFather, so it is disabled on preview hostnames.
+const TG_HOST='earnreferindia-owner-control-panel.vercel.app';
+const TG_ERRORS={
+ telegram_account_not_linked:'यह Telegram खाता Owner खाते से जुड़ा नहीं है। Owner से जुड़वाएँ, तब तक Email/Password से लॉगिन करें।',
+ telegram_identity_not_verified:'Telegram पहचान सत्यापित नहीं हो सकी (समय सीमा समाप्त हो सकती है)। दोबारा कोशिश करें।',
+ telegram_login_not_configured:'Telegram Login का सर्वर सेटअप अधूरा है। Owner को कॉन्फ़िगरेशन पूरी करनी होगी; तब तक Email/Password से लॉगिन करें।',
+ gateway_origin_not_allowed:'इस लिंक से Telegram Login की अनुमति नहीं है। स्थिर Owner Panel लिंक खोलें।',
+ return_origin_not_allowed:'वापसी का लिंक अनुमत नहीं है। स्थिर Owner Panel लिंक से कोशिश करें।',
+ panel_role_mismatch:'यह खाता Owner के रूप में सत्यापित नहीं है।',
+ linked_auth_email_missing:'जुड़े खाते में Email नहीं मिला। Owner से संपर्क करें।',
+ invalid_request:'अनुरोध अमान्य था। पेज रीफ़्रेश करके दोबारा कोशिश करें।'
+};
+const tgMsg=$('telegramLoginMessage');let tgBusy=false;
+window.onEarnReferTelegramAuth=async function(tgUser){
+ if(tgBusy)return;tgBusy=true;tgMsg.className='ok';tgMsg.textContent='Telegram पहचान सत्यापित हो रही है…';
  try{
-  const {error}=await sb.auth.signInWithOAuth({provider:'custom:telegram',options:{redirectTo:location.origin+location.pathname,scopes:'openid profile'}});
-  if(error)throw error;
- }catch(err){m.textContent=err.message||'Telegram Login अभी कॉन्फ़िगर नहीं है।';b.disabled=false}
-});
-$('telegramLinkBtn').addEventListener('click',async()=>{
- const b=$('telegramLinkBtn');b.disabled=true;
- try{
-  const {data,error}=await sb.auth.linkIdentity({provider:'custom:telegram',options:{redirectTo:location.origin+location.pathname,scopes:'openid profile'}});
-  if(error)throw error;
-  if(data?.url)location.assign(data.url);
-  else throw new Error('Telegram linking URL नहीं मिला।');
- }catch(err){alert(err.message||'Telegram account link नहीं हो सका।');b.disabled=false}
-});
+  const rp=location.pathname==='/panels/owner/index.html'?location.pathname:'/';
+  const r=await fetch('/api/auth/telegram/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'owner',telegram:tgUser,return_to:location.origin+rp})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.action_link){const e=new Error(d.error||'unavailable');e.code=d.error;throw e}
+  tgMsg.textContent='सत्यापन पूरा। Owner Panel खोल रहे हैं…';
+  location.assign(d.action_link);
+ }catch(e){tgBusy=false;tgMsg.className='err';tgMsg.textContent=TG_ERRORS[e.code]||('Telegram Login अभी उपलब्ध नहीं है ('+(e.code||e.message||'error')+')। Email/Password से लॉगिन करें।')}
+};
+if(location.hostname!==TG_HOST){tgMsg.className='small';tgMsg.textContent='Preview लिंक पर Telegram Login सक्रिय नहीं है (Telegram केवल एक तय domain पर चलता है)। स्थिर Owner Panel लिंक खोलें या Email/Password से लॉगिन करें।'}
+else{const s=document.createElement('script');s.async=true;s.src='https://telegram.org/js/telegram-widget.js?22';s.dataset.telegramLogin='EarnReferIndiaBot';s.dataset.size='large';s.dataset.userpic='false';s.dataset.requestAccess='write';s.dataset.onauth='onEarnReferTelegramAuth(user)';$('telegramLoginWidget').appendChild(s)}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';$('loginBtn').disabled=true;$('loginBtn').textContent='Checking…';
- try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await enter(data.user)}catch(err){$('loginError').textContent=err.message||'Login failed'}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Secure Login'}});
+ try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await enter(data.user)}catch(err){$('loginError').textContent=/Invalid login credentials/i.test(err.message||'')?'Email या Password गलत है। Telegram से लॉगिन करें, या "Forgot password" से नया Password सेट करें।':(err.message||'Login failed')}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Secure Login'}});
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+if(location.hash.includes('error=')){const q=new URLSearchParams(location.hash.slice(1));$('loginError').textContent='लॉगिन लिंक अमान्य या समाप्त हो गया ('+(q.get('error_code')||q.get('error'))+')। दोबारा Telegram से लॉगिन करें।';history.replaceState(null,'',location.pathname+location.search)}
 const {data:{session}}=await sb.auth.getSession();
 if(session){try{await enter(session.user)}catch(e){$('loginError').textContent=e.message}}
 </script>
