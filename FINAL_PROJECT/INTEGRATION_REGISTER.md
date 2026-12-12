@@ -184,3 +184,63 @@ No feature is classified IMPLEMENTED_RUNTIME or IMPLEMENTED_UI_ONLY as a complet
 
 ### Safety confirmation
 This appendix changes documentation on the draft integration branch only. No production deploy/alias change, main merge, database/schema/RLS/Auth/security/secret/webhook/permission mutation, billing, paid API, Telegram send, auto-post enablement, account creation, user-data deletion, or production APK signing/distribution was performed.
+
+
+---
+
+## 2026-12-12 — Scheduled Master Execution Recheck
+
+**Scope:** Existing EarnReferIndia repository/project only. Read-only cloud reconciliation plus documentation-only append to this integration branch. No production or schema mutation.
+
+### A. Verified completed baseline (rechecked)
+- Canonical register branch: `eri/final-integrated-project-2026-12-10`; file `FINAL_PROJECT/INTEGRATION_REGISTER.md`; pre-update blob SHA `303afcfc064639abc8756c88fdc453c8b02aedbe`.
+- AI Core fix branch exists: `eri/ai-core-reconciled-2026-12-11`. Commit and PR #19 remain as recorded in the preceding 2026-12-11 appendix. Branch search returned this branch; Vercel deployment query for that exact branch returned zero deployments.
+- GitHub Actions run `48645929788` was re-read: completed SUCCESS. Job `149507929406`; steps 7–9 (build Owner/Customer/Worker APKs, verify package IDs/checksums, upload three APKs) all completed SUCCESS. This is debug-build evidence only; no device install/login proof.
+- Supabase project `ravksityhiteskvmwqmf`: read-only table inventory confirms `agent_tasks` and `agent_handoff_log` exist. Their current columns are unchanged from the 2026-12-11 contract audit; explicit workstream, evidence URL/commit, next action, retry state/count, opt-out, last attempted and last delivered fields are still absent.
+- Supabase Edge Function inventory currently shows four ACTIVE functions: `owner-task-handover` v1 (JWT required), `telegram-login-verify` v3 (verify_jwt=false), `market-connector-control` v1 (JWT required), and `customer-portal-api` v2 (JWT required). None is identified as an AI inference/provider function. The unauthenticated JWT setting on Telegram verification is recorded for Claude's security review only; no endpoint was invoked and no security setting changed.
+- Read-only Supabase unified log-source aggregation for its default 24-hour window returned records in pgbouncer, edge, postgres, auth, auth-audit, realtime and storage logs. This establishes log activity, not successful application behavior.
+
+### B. Work performed in this run
+- Rechecked Git branches: existing AI, Owner, Customer/Worker, Telegram and integration branches are present; no new branch or duplicate project was created.
+- Rechecked the AI fix commit's workflow association and detailed job steps; CI evidence remains green.
+- Re-read Supabase table/column inventory and Edge Function inventory.
+- Queried recent task rows: #61 (ChatGPT AI Work Center) remains in_progress; #62 (Chrome QA) remains todo; #59 (Claude AI audit) and #60 (Gemini QA cases) remain in_progress; #5 Customer UI remains in_progress; #4 Worker UI remains todo. These rows' timestamps remain 2026-12-09; they are not proof of agent execution.
+- Rechecked Vercel team projects: existing Owner, Customer and Worker projects are present. No Preview deployment exists for `eri/ai-core-reconciled-2026-12-11`.
+- Dropbox name/content search for “EarnReferIndia Master Evidence” returned no matching Dropbox file. This does not negate the separately uploaded conversation Library artifact; it only means no Dropbox copy was found in this search.
+- Appended this evidence update to the existing canonical register branch only.
+
+### C. IN PROGRESS
+| Workstream | Status | Evidence | Dependency / next action |
+|---|---|---|---|
+| AI Core runtime enabled-state correction | DONE (isolated branch + CI only) | PR #19; commit `469463271e5cfb65307cbaaa55b0b83c7af88f04`; Actions run `48645929788` SUCCESS | Keep unmerged; Claude reviews server-side authorization and durable state before any future approval gate. |
+| Owner AI Preview integration | IN PROGRESS | Prior Owner root route UI evidence; AI API routes previously 404; no deployment for fix branch | ChatGPT to use exact existing source and secure session contract; then Chrome QA. |
+| Customer Panel | IN PROGRESS | Existing Customer portal and `customer-portal-api` v2 | ChatGPT: role-scoped synthetic Preview tests; no real-user data mutation. |
+| Worker Panel | BLOCKED pending role-contract review | Existing source review found a client-side role guard concern | Claude/ChatGPT: reconcile strict worker role guard before QA. |
+| Shared task/reminder/audit contract | BLOCKED pending separate schema approval | Existing shared tables lack required explicit fields | Draft compatibility contract using existing tables first; no DDL without Owner approval. |
+| Debug APK pipeline | DONE (CI build only) | Run `48645929788`, job `149507929406` | QA Backup checksum review; Chrome device test only if a real authorized device is connected. |
+
+### D. BLOCKED / WAITING
+- Concrete AI provider remains BLOCKED: no concrete provider implementation verified; no paid API called.
+- AI fix Preview deployment remains WAITING: zero Vercel deployments found for the fix branch.
+- Chrome execution remains WAITING: task #62 is todo and no agent completion evidence was returned.
+- QA Backup remains WAITING: role/agent claim and independent checksum evidence not present in connected task records.
+- Gemini/Claude assignments remain IN_PROGRESS in task records only; no new files, commits, run IDs or test evidence from those agents were found in this run.
+- The historical step groups 1–4 and 5–8 remain unexpanded because the complete original checklist wording is not present in the canonical register. Do not infer missing checklist items.
+
+### E. NOT TESTED
+- Authenticated Owner/Customer/Worker login and role isolation.
+- Live AI inference, provider persistence, reminder retry/opt-out delivery.
+- Telegram alert delivery; alerts remain DRAFT_ONLY and auto-post OFF.
+- Physical device APK install/launch/login; release signing/distribution.
+- Browser screenshots, console checks and full route walkthrough by Chrome.
+- Runtime success cannot be inferred from log volume or Vercel deployment READY state.
+
+### F. Exact next action and responsible role
+1. **Claude:** inspect current Owner auth/session contract, Telegram verification function trust boundary, Worker role guard and AI server-side enable/approval enforcement; return exact file paths, commit/PR, tests and evidence. Do not alter Auth/RLS/security without separate approval.
+2. **ChatGPT:** continue Owner-first Preview UI/API integration only after source/session contract is verified; then Customer, then Worker.
+3. **Gemini:** return bilingual expected-result test cases for all 20 features with exact artifact link and review evidence.
+4. **Chrome:** claim and execute task #62 against a real Preview URL; return screenshots, route results, console evidence and device status.
+5. **QA Backup:** independently download and verify debug APK artifact/archive and each APK checksum; report exact hashes.
+
+### Safety and time accounting
+No production deployment/alias change, main merge, database/schema/RLS/Auth/security/secret/webhook/permission mutation, billing/paid API call, Telegram send, auto-post enablement, account/device creation, real-user deletion, or production APK signing/distribution was performed. Engineering work was limited to read-only inspection and documentation append; external agent/device waiting time is tracked separately and is not counted as engineering execution time.
