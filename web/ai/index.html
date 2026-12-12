@@ -48,18 +48,25 @@ a{color:#91bcff}
 <option value="customer_support">Customer Support Assistant</option>
 <option value="worker_help">Worker Help Assistant</option>
 <option value="reminder_engine">Reminder Engine</option>
+<option value="telegram_owner_alerts">Telegram Owner Alerts (draft only; sending remains disabled)</option>
+<option value="multilingual_support">Multi-language Support</option>
 <option value="campaign_content">Campaign & Content Assistant</option>
 <option value="referral_link_assistant">Referral Link & Code Assistant</option>
 <option value="commission_audit">Commission Audit Assistant</option>
 <option value="app_health">App Health & Error Assistant</option>
-<option value="retention_suggestions">Retention Suggestions</option>
-<option value="business_forecast">Business Forecast</option>
+<option value="staff_training" disabled>Staff Training & Knowledge Base (inactive until Owner enables)</option>
+<option value="task_assignment">Task Assignment & Follow-up</option>
+<option value="cost_budget_dashboard">Cost & Budget Dashboard</option>
+<option value="privacy_security_watch">Privacy & Security Watch</option>
+<option value="feedback_satisfaction">User Feedback & Satisfaction Analysis</option>
+<option value="retention_suggestions">Retention & Re-engagement Suggestions</option>
+<option value="business_forecast">Business Forecast & Planning</option>
 </select>
 <label for="prompt">Task details</label>
 <textarea id="prompt" maxlength="6000" placeholder="Describe the report, analysis or support task. Do not enter passwords, OTPs, API keys or bot tokens."></textarea>
 <div class="actions"><button id="submit">Submit AI task</button><span class="muted" id="hint">Secure sign-in is required.</span></div>
 </article>
-<aside class="card"><h2>Task response</h2><div class="status" id="result" role="status" aria-live="polite">No task submitted yet.</div><h2 style="margin-top:18px">Safety controls</h2><ul><li>Server-side role authorization required</li><li>Owner approval for consequential actions</li><li>No automatic account deletion or suspension</li><li>Secrets are never stored in this page</li></ul></aside>
+<aside class="card"><h2>Task response</h2><div class="status" id="result" role="status" aria-live="polite">No task submitted yet.</div><h2 style="margin-top:18px">Safety controls</h2><ul><li>Server-side role authorization required</li><li>Owner approval for consequential actions</li><li>No automatic account deletion or suspension</li><li>Telegram sending remains disabled pending Owner configuration</li><li>Training/LMS remains inactive until Owner enables it</li><li>Secrets are never stored in this page</li></ul></aside>
 </section>
 <div class="warn"><strong>Integration status:</strong> This page is the AI panel interface. Live AI execution requires the deployed backend, configured AI provider and the existing authenticated session adapter. The page will fail closed if that secure session is unavailable; it does not create or bypass login.</div>
 <p class="muted"><a href="../index.html">Back to EarnReferIndia Panel Hub</a></p>

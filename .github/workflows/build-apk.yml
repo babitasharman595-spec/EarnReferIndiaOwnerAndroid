@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - eri/owner-android-source-handoff-2026-12-04
+      - eri/ai-core-build-tests-2026-12-09
 permissions:
   contents: read
 jobs:
@@ -17,6 +18,12 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify AI Work Center UI and API contract
+        run: node --test scripts/ai-work-center-contract.test.mjs
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -32,6 +39,8 @@ jobs:
           packages: 'platform-tools'
       - name: Install Android SDK packages
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Run shared AI core unit tests and compile module
+        run: gradle --no-daemon :ai-core:test :ai-core:jar
       - name: Build Owner, Customer and Worker APKs
         run: gradle --no-daemon clean assembleOwnerDebug assembleCustomerDebug assembleWorkerDebug
       - name: Verify package IDs and calculate checksums
