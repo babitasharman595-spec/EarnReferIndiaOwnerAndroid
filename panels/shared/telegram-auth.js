@@ -86,23 +86,18 @@ export function createTelegramAuth(role, options = {}) {
       if (workerError) throw workerError;
       roleAllowed = !!worker && profile.role === 'customer';
     }
+    const appRole = user.app_metadata?.role;
+    if (appRole !== role && !(role === 'worker' && appRole === 'customer' && roleAllowed)) {
+      await client.auth.signOut();
+      throw new Error('Telegram से मिला Owner access इस खाते के लिए मान्य नहीं है।');
+    }
+
     if (!roleAllowed) {
       await client.auth.signOut();
       throw new Error('यह खाता इस Panel के लिए अधिकृत नहीं है।');
     }
 
-    const { data: link, error: linkError } = await client
-      .from('telegram_login_identities')
-      .select('auth_user_id, role, is_active')
-      .eq('auth_user_id', user.id)
-      .eq('role', role)
-      .eq('is_active', true)
-      .maybeSingle();
-    if (linkError) throw linkError;
-    if (!link) {
-      await client.auth.signOut();
-      throw new Error('Telegram Owner पहचान इस खाते से लिंक नहीं है।');
-    }
+
 
     if (role === 'customer') {
       const { data: customer, error: customerError } = await client
