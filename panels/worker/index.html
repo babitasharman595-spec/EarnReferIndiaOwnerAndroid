@@ -24,7 +24,7 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; }
 td, th { text-align: left; padding: 10px; border-bottom: 1px solid rgb(232, 237, 244); vertical-align: top; }
 .scroll { overflow: auto; }
 #status { margin: 10px 0px; color: rgb(170, 51, 51); }</style><meta name="viewport" content="width=device-width,initial-scale=1"><title>EarnReferIndia Worker Panel</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><header><div><b>EarnReferIndia</b><small>Worker Panel · आपके ग्राहक, लीड और कमाई</small></div><div id="userbar" class="hidden"><span id="who"></span> <button id="logoutBtn" class="secondary" type="button">Logout</button></div></header>
-<main><section id="login" class="card login"><h2>Worker Panel Login</h2><p class="muted">अपने registered email और password से login करें।</p><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"><button id="loginBtn" type="button" style="width:100%">Login</button><div id="status"></div><p class="muted">यह पैनल सुरक्षित Supabase authentication और role access का उपयोग करता है।</p></section>
+<main><section id="login" class="card login"><h2>Worker Panel Login</h2><p class="muted">अपने Telegram खाते से जारी रखें।</p><button id="loginBtn" type="button" style="width:100%">Telegram से Login करें</button><div id="status" role="status" aria-live="polite"></div></section>
 <section id="app" class="hidden"><div class="card"><h2>Worker Dashboard</h2><div class="muted" id="identity"></div><div class="tabs" id="tabs"></div><div id="view"></div></div></section></main>
 <script>
 const SB_URL="https://ravksityhiteskvmwqmf.supabase.co", SB_KEY="sb_publishable_zBAvuD0FfyAZsvSMFDWH3w_Q8IzEFQx", ROLE="worker";
@@ -32,8 +32,9 @@ const db=supabase.createClient(SB_URL,SB_KEY);
 let me=null,profile=null,worker=null;
 const $=id=>document.getElementById(id);
 function msg(s){$("status").textContent=s}
-async function login(){msg("जाँच हो रही है…");const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){msg(error.message);return}await boot(data.user)}
-async function logout(){await db.auth.signOut();location.reload()}
+const telegramAuthPromise=import("../shared/telegram-auth.js").then(m=>m.createTelegramAuth(ROLE));
+async function login(){msg("Telegram login खोला जा रहा है…");const auth=await telegramAuthPromise;await auth.signIn()}
+async function logout(){const auth=await telegramAuthPromise;await auth.signOut()}
 async function boot(user){me=user;const p=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();const q=await db.from("workers").select("*").eq("auth_user_id",user.id).maybeSingle();const ok=!p.error&&!!p.data&&p.data.role===ROLE&&!q.error&&!!q.data;if(!ok){await db.auth.signOut();msg("इस पैनल के लिए अनुमति नहीं है या Worker profile link नहीं है।");return}profile=p.data;worker=q.data;
 $("login").classList.add("hidden");$("app").classList.remove("hidden");$("userbar").classList.remove("hidden");$("who").textContent=user.email;$("identity").textContent=profile.display_name||user.email;
 const labels=["My Overview","My Profile","My Customers","My Leads","My Commissions"];$("tabs").innerHTML=labels.map((x,i)=>'<button class="'+(i===0?'active':'secondary')+'" onclick="show(\''+x+'\',this)">'+x+'</button>').join("");await show(labels[0],$("tabs").firstChild)}
@@ -49,12 +50,11 @@ else if(label==="My Leads"){const rows=await getRows("leads",[["worker_id",worke
 else if(label==="My Commissions"){v.innerHTML=table(await getRows("commissions",[["worker_id",worker?.id]]),[["id","ID"],["amount","Amount"],["currency","Currency"],["status","Status"],["created_at","Date"]]);}
 }catch(e){v.innerHTML='<div class="notice">डेटा लोड नहीं हुआ: '+esc(e.message||e)+'</div>'}}
 async function addLead(){const {error}=await db.from("leads").insert({worker_id:worker.id,customer_name:$("ln").value.trim(),customer_mobile:$("lm").value.trim(),requirement:$("lr").value.trim()});$("actionmsg").textContent=error?error.message:"Lead submit हो गई।";if(!error)show("My Leads",document.querySelector(".tabs button:nth-child(4)"))}
-db.auth.getSession().then(({data})=>{if(data.session)boot(data.session.user)});
+telegramAuthPromise.then(async auth=>{const verified=await auth.getVerifiedUser();if(verified)await boot(verified.user)}).catch(e=>msg("Telegram login: "+(e.message||e)));
 $("loginBtn").addEventListener("click", async () => {
   const button = $("loginBtn"); button.disabled = true;
-  try { await login(); } catch (e) { msg("लॉगिन में समस्या: " + (e.message || e)); }
+  try { await login(); } catch (e) { msg("Telegram login: " + (e.message || e)); }
   finally { button.disabled = false; }
 });
-$("password").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("loginBtn").click(); } });
 $("logoutBtn").addEventListener("click", async () => { try { await logout(); } catch (e) { msg("Logout में समस्या: " + (e.message || e)); } });
 </script></body></html>
