@@ -29,9 +29,40 @@ export function createTelegramAuth(role, options = {}) {
     const { data: profile, error: profileError } = await client
       .from('profiles').select('id, role, display_name').eq('id', user.id).maybeSingle();
     if (profileError) throw profileError;
-    if (!profile || profile.role !== role) {
+    if (!profile) {
       await client.auth.signOut();
-      throw new Error('यह Telegram खाता इस पैनल की भूमिका से जुड़ा नहीं है।');
+      throw new Error('EarnReferIndia profile नहीं मिला।');
+    }
+
+    // Customer and Worker may share one existing Auth account.
+    // Worker access is granted only when a Worker row is linked to this exact Auth user.
+    if (role === 'owner' && profile.role !== 'owner') {
+      await client.auth.signOut();
+      throw new Error('यह खाता Owner Panel के लिए अधिकृत नहीं है।');
+    }
+
+    if (role === 'customer') {
+      if (profile.role !== 'customer') {
+        await client.auth.signOut();
+        throw new Error('यह खाता Customer Panel के लिए अधिकृत नहीं है।');
+      }
+      const { data: customer, error: customerError } = await client
+        .from('customers').select('id').eq('auth_user_id', user.id).maybeSingle();
+      if (customerError) throw customerError;
+      if (!customer) {
+        await client.auth.signOut();
+        throw new Error('Customer profile इस खाते से लिंक नहीं है।');
+      }
+    }
+
+    if (role === 'worker') {
+      const { data: worker, error: workerError } = await client
+        .from('workers').select('id').eq('auth_user_id', user.id).maybeSingle();
+      if (workerError) throw workerError;
+      if (!worker || !['worker', 'customer'].includes(profile.role)) {
+        await client.auth.signOut();
+        throw new Error('इस Telegram खाते से Worker profile लिंक नहीं है।');
+      }
     }
 
     const identities = user.identities || [];
