@@ -38,11 +38,27 @@ export function createTelegramAuth(role, options = {}) {
     const telegramIdentity = identities.find(item =>
       item.provider === PROVIDER || item.provider === 'telegram'
     );
-    if (!telegramIdentity) {
+    const telegramSubject = telegramIdentity?.identity_data?.sub;
+    if (typeof telegramSubject !== 'string' || !telegramSubject) {
       await client.auth.signOut();
-      throw new Error('Telegram पहचान सत्यापित नहीं हुई।');
+      throw new Error('Telegram का verified subject उपलब्ध नहीं है।');
     }
-    return { user, profile, telegramSubject: telegramIdentity.identity_data?.sub || telegramIdentity.id };
+
+    const { data: link, error: linkError } = await client
+      .from('telegram_login_identities')
+      .select('auth_user_id, role, is_active')
+      .eq('telegram_user_id', telegramSubject)
+      .eq('auth_user_id', user.id)
+      .eq('role', role)
+      .eq('is_active', true)
+      .maybeSingle();
+    if (linkError) throw linkError;
+    if (!link) {
+      await client.auth.signOut();
+      throw new Error('यह Telegram खाता अभी इस मौजूदा EarnReferIndia खाते से लिंक नहीं है।');
+    }
+
+    return { user, profile, telegramSubject };
   }
 
   async function signOut() {
