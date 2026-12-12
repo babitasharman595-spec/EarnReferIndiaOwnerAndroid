@@ -99,17 +99,10 @@ a { color: var(--blue); }</style>
 <header><div class="brand">EarnRefer<span>India</span></div><div style="display:flex;gap:8px;align-items:center"><span class="tag">OWNER CONTROL</span><button id="logoutBtn" class="sec hidden">Logout</button></div></header>
 <main>
 <section id="login" class="card login">
-<div class="eyebrow">Central management</div><h1>Owner Login</h1><p class="muted">अपने EarnReferIndia Owner खाते से लॉगिन करें।</p>
-<form id="loginForm"><label for="email">Owner Email</label><input id="email" type="email" autocomplete="username" required=""><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required=""><button id="loginBtn" class="full" type="submit">Secure Login</button></form>
-<div id="telegramLoginWidget" style="margin-top:16px;text-align:center"></div>
-<p class="small">Telegram से लॉगिन के लिए आपका Telegram खाता Owner खाते से जुड़ा होना चाहिए। जुड़ा न हो तो तब तक Email/Password से लॉगिन करें।</p>
-<div id="telegramLoginMessage" class="err" role="status" aria-live="polite"></div>
-<p style="margin:10px 0 0"><a href="#" id="forgotPassword">Forgot password? / पासवर्ड रीसेट करें</a></p>
-<section id="recoveryBox" class="hidden" style="margin-top:16px"><h2 style="font-size:20px">Owner Password Reset</h2><p class="muted">अपने Owner Email पर Reset Link भेजें। लिंक खोलकर नया Password सेट करें।</p>
-<form id="recoveryRequestForm"><label for="recoveryEmail">Owner Email</label><input id="recoveryEmail" type="email" autocomplete="username" required><button id="recoverySendBtn" class="full" type="submit">Send Reset Link</button></form>
-<form id="recoverySetForm" class="hidden"><label for="newOwnerPassword">New Password</label><input id="newOwnerPassword" type="password" minlength="8" autocomplete="new-password" required><label for="confirmOwnerPassword">Confirm New Password</label><input id="confirmOwnerPassword" type="password" minlength="8" autocomplete="new-password" required><button id="saveOwnerPassword" class="full" type="submit">Save New Password</button></form>
-<div id="recoveryMessage" role="status" aria-live="polite"></div><p style="margin-top:10px"><a href="#" id="backToLogin">Back to Owner Login</a></p></section>
-<div id="loginError" class="err" role="alert"></div>
+<div class="eyebrow">Central management</div><h1>Owner Login</h1>
+<p class="muted">अपने Telegram खाते से Owner Panel खोलें।</p>
+<button id="telegramLoginBtn" class="full" type="button">Telegram से Login करें</button>
+<div id="loginError" class="err" role="status" aria-live="polite"></div>
 </section>
 <section id="dash" class="hidden">
 <div class="eyebrow">Owner Control Panel</div><h1 id="hello">Owner</h1>
@@ -119,7 +112,9 @@ a { color: var(--blue); }</style>
 </main>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.56.0/+esm';
+import { createTelegramAuth } from '../shared/telegram-auth.js';
 const sb=createClient('https://ravksityhiteskvmwqmf.supabase.co','sb_publishable_zBAvuD0FfyAZsvSMFDWH3w_Q8IzEFQx',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const telegramAuth=createTelegramAuth('owner');
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TABS=['Overview','Registrations','Workers','Customers','Leads','Commissions','Notes','Channels'];
@@ -128,7 +123,6 @@ const fmt=d=>d?new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:
 function tbl(rows,cols){if(!rows.length)return '<p class="muted">अभी कोई रिकॉर्ड नहीं है।</p>';return '<div class="scroll"><table><tr>'+cols.map(c=>'<th>'+esc(c[1])+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+esc(r[c[0]])+'</td>').join('')+'</tr>').join('')+'</table></div>'}
 async function rows(t,order='created_at'){const {data,error}=await sb.from(t).select('*').order(order,{ascending:false}).limit(200);if(error)throw error;return data||[]}
 async function enter(u){
- if(u.app_metadata?.role!=='owner'){await sb.auth.signOut();throw new Error('यह खाता Owner access के लिए अधिकृत नहीं है।')}
  const {data:p,error}=await sb.from('profiles').select('role,display_name').eq('id',u.id).single();
  if(error||p?.role!=='owner'){await sb.auth.signOut();throw new Error('Owner profile सत्यापित नहीं हो सका।')}
  user=u;$('hello').textContent=p.display_name||'Owner';
@@ -198,68 +192,13 @@ $('view').addEventListener('click',async e=>{
  }
 });
 
-// Owner self-service password recovery. Existing owner role checks remain unchanged.
-const recoveryBox=$('recoveryBox'),recoveryRequestForm=$('recoveryRequestForm'),recoverySetForm=$('recoverySetForm'),recoveryMessage=$('recoveryMessage');
-function recoveryView(mode){
- $('loginForm').classList.toggle('hidden',mode!=='login');
- $('forgotPassword').classList.toggle('hidden',mode!=='login');
- recoveryBox.classList.toggle('hidden',mode==='login');
- recoveryRequestForm.classList.toggle('hidden',mode!=='request');
- recoverySetForm.classList.toggle('hidden',mode!=='set');
- recoveryMessage.textContent='';
-}
-$('forgotPassword').addEventListener('click',e=>{e.preventDefault();$('recoveryEmail').value=$('email').value.trim();recoveryView('request')});
-$('backToLogin').addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'',location.pathname+location.search);recoveryView('login')});
-recoveryRequestForm.addEventListener('submit',async e=>{
- e.preventDefault();const b=$('recoverySendBtn');b.disabled=true;b.textContent='Sending…';recoveryMessage.className='';
- try{const {error}=await sb.auth.resetPasswordForEmail($('recoveryEmail').value.trim(),{redirectTo:location.origin+location.pathname});if(error)throw error;
- recoveryMessage.className='success';recoveryMessage.textContent='यदि यह Owner Email मान्य है, तो Reset Link भेज दिया गया है। Inbox और Spam जाँचें。';
- }catch(err){recoveryMessage.className='err';recoveryMessage.textContent=err.message||'Reset Link नहीं भेजा जा सका।'}finally{b.disabled=false;b.textContent='Send Reset Link'}
+$('telegramLoginBtn').addEventListener('click',async()=>{
+ const b=$('telegramLoginBtn');b.disabled=true;$('loginError').textContent='Telegram login खोला जा रहा है…';
+ try{await telegramAuth.signIn()}catch(e){$('loginError').textContent=e.message||'Telegram login शुरू नहीं हो सका।';b.disabled=false}
 });
-recoverySetForm.addEventListener('submit',async e=>{
- e.preventDefault();const p=$('newOwnerPassword').value,c=$('confirmOwnerPassword').value,b=$('saveOwnerPassword');
- if(p.length<8){recoveryMessage.className='err';recoveryMessage.textContent='Password कम से कम 8 अक्षर का होना चाहिए।';return}
- if(p!==c){recoveryMessage.className='err';recoveryMessage.textContent='दोनों Password एक जैसे नहीं हैं।';return}
- b.disabled=true;b.textContent='Saving…';
- try{const {error}=await sb.auth.updateUser({password:p});if(error)throw error;
- recoveryMessage.className='success';recoveryMessage.textContent='Password सफलतापूर्वक बदल गया। अब नए Password से Login करें।';
- await sb.auth.signOut();history.replaceState(null,'',location.pathname+location.search);recoverySetForm.reset();window.setTimeout(()=>recoveryView('login'),1200);
- }catch(err){recoveryMessage.className='err';recoveryMessage.textContent=err.message||'Password अपडेट नहीं हुआ।'}finally{b.disabled=false;b.textContent='Save New Password'}
-});
-if(location.hash.includes('type=recovery'))recoveryView('set');
-
-// Telegram Login Widget (existing @EarnReferIndiaBot flow). The Telegram identity is verified on the server
-// at /api/auth/telegram/verify, which also checks the linked Owner role before issuing a sign-in link.
-// The widget works only on the one domain registered with BotFather, so it is disabled on preview hostnames.
-const TG_HOST='earnreferindia-owner-control-panel.vercel.app';
-const TG_ERRORS={
- telegram_account_not_linked:'यह Telegram खाता Owner खाते से जुड़ा नहीं है। Owner से जुड़वाएँ, तब तक Email/Password से लॉगिन करें।',
- telegram_identity_not_verified:'Telegram पहचान सत्यापित नहीं हो सकी (समय सीमा समाप्त हो सकती है)। दोबारा कोशिश करें।',
- telegram_login_not_configured:'Telegram Login का सर्वर सेटअप अधूरा है। Owner को कॉन्फ़िगरेशन पूरी करनी होगी; तब तक Email/Password से लॉगिन करें।',
- gateway_origin_not_allowed:'इस लिंक से Telegram Login की अनुमति नहीं है। स्थिर Owner Panel लिंक खोलें।',
- return_origin_not_allowed:'वापसी का लिंक अनुमत नहीं है। स्थिर Owner Panel लिंक से कोशिश करें।',
- panel_role_mismatch:'यह खाता Owner के रूप में सत्यापित नहीं है।',
- linked_auth_email_missing:'जुड़े खाते में Email नहीं मिला। Owner से संपर्क करें।',
- invalid_request:'अनुरोध अमान्य था। पेज रीफ़्रेश करके दोबारा कोशिश करें।'
-};
-const tgMsg=$('telegramLoginMessage');let tgBusy=false;
-window.onEarnReferTelegramAuth=async function(tgUser){
- if(tgBusy)return;tgBusy=true;tgMsg.className='ok';tgMsg.textContent='Telegram पहचान सत्यापित हो रही है…';
- try{
-  const rp=location.pathname==='/panels/owner/index.html'?location.pathname:'/';
-  const r=await fetch('/api/auth/telegram/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'owner',telegram:tgUser,return_to:location.origin+rp})});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok||!d.action_link){const e=new Error(d.error||'unavailable');e.code=d.error;throw e}
-  tgMsg.textContent='सत्यापन पूरा। Owner Panel खोल रहे हैं…';
-  location.assign(d.action_link);
- }catch(e){tgBusy=false;tgMsg.className='err';tgMsg.textContent=TG_ERRORS[e.code]||('Telegram Login अभी उपलब्ध नहीं है ('+(e.code||e.message||'error')+')। Email/Password से लॉगिन करें।')}
-};
-if(location.hostname!==TG_HOST){tgMsg.className='small';tgMsg.textContent='Preview लिंक पर Telegram Login सक्रिय नहीं है (Telegram केवल एक तय domain पर चलता है)। स्थिर Owner Panel लिंक खोलें या Email/Password से लॉगिन करें।'}
-else{const s=document.createElement('script');s.async=true;s.src='https://telegram.org/js/telegram-widget.js?22';s.dataset.telegramLogin='EarnReferIndiaBot';s.dataset.size='large';s.dataset.userpic='false';s.dataset.requestAccess='write';s.dataset.onauth='onEarnReferTelegramAuth(user)';$('telegramLoginWidget').appendChild(s)}
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';$('loginBtn').disabled=true;$('loginBtn').textContent='Checking…';
- try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await enter(data.user)}catch(err){$('loginError').textContent=/Invalid login credentials/i.test(err.message||'')?'Email या Password गलत है। Telegram से लॉगिन करें, या "Forgot password" से नया Password सेट करें।':(err.message||'Login failed')}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Secure Login'}});
-$('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
-if(location.hash.includes('error=')){const q=new URLSearchParams(location.hash.slice(1));$('loginError').textContent='लॉगिन लिंक अमान्य या समाप्त हो गया ('+(q.get('error_code')||q.get('error'))+')। दोबारा Telegram से लॉगिन करें।';history.replaceState(null,'',location.pathname+location.search)}
+$('logoutBtn').addEventListener('click',async()=>{await telegramAuth.signOut()});
+const verified=await telegramAuth.getVerifiedUser();
+if(verified){try{await enter(verified.user)}catch(e){$('loginError').textContent=e.message}}
 const {data:{session}}=await sb.auth.getSession();
 if(session){try{await enter(session.user)}catch(e){$('loginError').textContent=e.message}}
 </script>
