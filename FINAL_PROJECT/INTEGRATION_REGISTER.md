@@ -244,3 +244,65 @@ This appendix changes documentation on the draft integration branch only. No pro
 
 ### Safety and time accounting
 No production deployment/alias change, main merge, database/schema/RLS/Auth/security/secret/webhook/permission mutation, billing/paid API call, Telegram send, auto-post enablement, account/device creation, real-user deletion, or production APK signing/distribution was performed. Engineering work was limited to read-only inspection and documentation append; external agent/device waiting time is tracked separately and is not counted as engineering execution time.
+
+
+---
+
+## 2026-12-13 — Scheduled Single Master Execution Recheck
+
+**Scope:** Existing EarnReferIndia project only. Read-only source/cloud inspection and a documentation-only append to the existing integration register branch. No production, schema, Auth, RLS, security, secret, webhook, billing or Telegram mutation.
+
+### A. Verified completed baseline
+- Canonical register remains `FINAL_PROJECT/INTEGRATION_REGISTER.md` on `eri/final-integrated-project-2026-12-10`; pre-update blob SHA: `00f67634c7c2fb52836fb291c6ab6f1ecefd497b`.
+- AI Core isolated correction branch `eri/ai-core-reconciled-2026-12-11` remains present. Its CI run `48645929788` was rechecked: job `149507929406` completed SUCCESS. Artifact `16455402013` (`EarnReferIndia-Panel-APKs-0.2.4-debug`) remains unexpired and reports digest `sha256:3420bc49b074afa8125d66ab34bcad7da1c646131ebfc9bb1b68c68b3123a4d1`. This verifies CI-produced debug artifacts, not device installation, authenticated login or release signing.
+- GitHub branch search returned 15 existing `eri/*` branches, including AI Core, final integration, Owner, Telegram, and voice-AI branches. No branch was created or deleted.
+- Vercel read-only inventory returned existing EarnReferIndia projects, including `earnreferindia-owner-preview`, `earnreferindia-owner-control-panel`, `earnreferindia-customer-portal`, and `earnreferindia-worker-portal`. No project was created.
+- Supabase project `ravksityhiteskvmwqmf` read-only inventory still shows the existing shared `agent_tasks` and `agent_handoff_log` model; no schema migration was applied.
+
+### B. Work performed in this run
+- Rechecked GitHub branches, the prior successful CI job and artifact availability.
+- Rechecked Supabase task rows and recent handoff entries. Current rows: #59 Claude AI audit IN_PROGRESS; #60 Gemini bilingual QA IN_PROGRESS; #61 ChatGPT Owner AI Work Center IN_PROGRESS; #62 Chrome QA TODO (depends on #61); #5 Customer UI IN_PROGRESS; #4 Worker UI TODO (depends on #5); #45 Owner identity BLOCKED; #48 Owner source/config audit BLOCKED; #54 Android source completeness BLOCKED; #55 backend/Auth/RLS/Telegram verification BLOCKED. The task timestamps are still from 2026-12-09. The latest handoff entries returned are also from 2026-12-09. These are assignments/handoff records, not proof that Claude, Gemini or Chrome executed work.
+- Rechecked Vercel Owner Preview deployment history. Seven recent READY deployments were returned for `earnreferindia-owner-preview`; the latest listed is deployment `dpl_HQQJn7VDyhHzLpkTVN6aNnTyFNWd`, branch `eri/voice-ai-preview-mainline-2026-12-11`, commit `d8c24b9c9914702bdcdd3b09c60c3cd01101734b`. This is a newer deployment line than the earlier route smoke-test evidence. No authenticated route/browser test was run in this scheduled check, so previous 404 findings must not be assumed to describe this latest deployment.
+- Separately queried Vercel Preview deployments for the AI Core correction branch `eri/ai-core-reconciled-2026-12-11`: zero deployments returned. PR #19 remains isolated and must not be treated as Preview-deployed.
+- Rechecked Supabase Edge Functions: four ACTIVE entries are present — `customer-portal-api` v2 (JWT verification enabled), `owner-task-handover` v1 (enabled), `market-connector-control` v1 (enabled), and `telegram-login-verify` v3 (`verify_jwt=false`). The last setting is a security-review observation only, not proof of a vulnerability; no function was invoked and no setting changed.
+- Supabase migration inventory was read. No migration was applied. Existing task/handoff contract remains short of explicit typed evidence URL/commit, workstream, next action, retry state/count, opt-out and last attempted/delivered timestamps; no duplicate task system was created.
+- Dropbox search for “EarnReferIndia Master Evidence” returned no matching files. This scoped search does not invalidate the separate ChatGPT Library artifact or local ZIP backups.
+- Automation inventory shows this Master Build automation is active. Related Daily QA and Daily Report automations are paused; no automation settings were changed.
+
+### C. IN PROGRESS
+| Workstream | Status | Evidence | Dependency / next action |
+|---|---|---|---|
+| AI Core enabled-state fix | DONE — isolated branch + CI only | Branch `eri/ai-core-reconciled-2026-12-11`; run `48645929788` SUCCESS | Keep unmerged; Claude reviews server-side identity/approval and persistence before any future gate. |
+| Owner Preview | IN PROGRESS | Latest READY deployment `dpl_HQQJn7VDyhHzLpkTVN6aNnTyFNWd`, commit `d8c24b9c9914702bdcdd3b09c60c3cd01101734b` | ChatGPT to verify exact source/session contract and test the current Preview routes; Chrome QA only after a real Preview slice is ready. |
+| Customer UI | IN PROGRESS | Task #5 remains in_progress; existing Customer project/function | ChatGPT: continue only after Owner contract; synthetic Preview role-scope tests. |
+| Gemini feature QA cases | IN PROGRESS (assignment only) | Task #60 and handoff records | Require actual artifact, test list and review evidence from Gemini. |
+| Claude backend/provider review | IN PROGRESS (assignment only) | Task #59 and handoff records | Require exact source paths, commit, test outputs and security review notes. |
+| Debug APK pipeline | DONE — CI build only | Run `48645929788`; artifact `16455402013` | QA Backup checksum review; Chrome/device test only with a real authorized device. |
+
+### D. BLOCKED / WAITING
+- Concrete AI provider remains BLOCKED: no concrete zero-budget provider adapter has been verified. No paid API was called.
+- AI Core correction Preview remains WAITING: Vercel branch query returned zero deployments for the correction branch.
+- Chrome remains WAITING: task #62 is TODO and no Chrome execution evidence, screenshots or route results were returned.
+- QA Backup remains WAITING: no independent artifact checksum report or agent claim is present.
+- Claude and Gemini remain assignment-only in current task/handoff evidence; no new completion artifact was found.
+- Shared task/reminder contract extension remains BLOCKED pending design review and separate Owner approval before any schema change.
+- Worker UI remains TODO and depends on Customer task #5; strict Worker role-contract review is still required.
+
+### E. NOT TESTED
+- Latest Owner Preview authenticated login, `/ai/` and API route behavior, browser console and screenshots.
+- Authenticated Customer/Worker sessions and cross-role isolation.
+- Live AI inference, durable feature state, provider response persistence, reminders/retry/opt-out.
+- Telegram delivery; alerts remain DRAFT_ONLY and auto-post OFF.
+- Physical device APK install/launch/login and release signing.
+- Full backup ZIP cross-version checksum reconciliation in this run.
+- Historical checklist groups 1–4 and 5–8 remain separate but unexpanded because complete original checklist wording is not available in the canonical register; do not reconstruct missing items.
+
+### F. Exact next action and responsible role
+1. **ChatGPT:** first verify current Owner Preview source and current deployment routes/session contract; then deliver the Owner AI Work Center slice on the existing authorized Preview path. Do not create a new Vercel project or deploy the isolated AI fix branch without the existing approval path.
+2. **Claude:** return concrete provider discovery (existing zero-cost only, if any), Owner/backend/Android review, Worker role guard and `telegram-login-verify` trust-boundary review, with exact files, commit/run IDs and tests. Do not mutate Auth/RLS/security.
+3. **Chrome:** after #61 publishes a testable Preview slice, claim #62 and return screenshot, route, console and secure-session evidence. No device test unless a real device is connected.
+4. **Gemini:** return the Hindi/English 20-feature acceptance and negative-test artifact with exact link and review evidence.
+5. **QA Backup:** independently verify artifact `16455402013`, archive integrity and per-APK checksums; return hashes and test output.
+
+### Safety and time accounting
+No production deployment/alias change, main merge, schema/RLS/Auth/security/secret/webhook/permission mutation, billing/paid API call, Telegram send, auto-post enablement, account/device creation, real-user deletion, or release APK signing/distribution was performed. Engineering execution in this run was limited to read-only checks and a documentation append. External-agent/device wait time is not counted as engineering execution time.
