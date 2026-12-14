@@ -306,3 +306,74 @@ No production deployment/alias change, main merge, database/schema/RLS/Auth/secu
 
 ### Safety and time accounting
 No production deployment/alias change, main merge, schema/RLS/Auth/security/secret/webhook/permission mutation, billing/paid API call, Telegram send, auto-post enablement, account/device creation, real-user deletion, or release APK signing/distribution was performed. Engineering execution in this run was limited to read-only checks and a documentation append. External-agent/device wait time is not counted as engineering execution time.
+
+
+---
+
+## 2026-12-14 — Single Master Execution Recheck (Run 4)
+
+**दायरा:** मौजूदा EarnReferIndia repository और उसी canonical integration branch पर read-only cloud/source recheck। नीचे दर्ज documentation append के अतिरिक्त कोई source, production, database, Auth/RLS/security, webhook, permission, billing या Telegram setting नहीं बदली गई।
+
+### A. सत्यापित पूर्ण baseline
+
+- **Canonical Master Register:** `FINAL_PROJECT/INTEGRATION_REGISTER.md`, branch `eri/final-integrated-project-2026-12-10`; इस append से पहले blob SHA `45823d1d62386b8497d37679b4ca0d2f99f7705c`। यह draft integration branch है; `main` पर merge नहीं।
+- **AI enabled-state defect:** isolated branch `eri/ai-core-reconciled-2026-12-11`, commit `469463271e5cfb65307cbaaa55b0b83c7af88f04`; run `48645929788`, job `149507929406` SUCCESS। Debug APK artifact `16455402013`, digest `sha256:3420bc49b074afa8125d66ab34bcad7da1c646131ebfc9bb1b68c68b3123a4d1`, expiry 2026-12-24। यह isolated CI evidence है; Preview deployment, merge, device install या login का प्रमाण नहीं।
+- **Final integration CI:** run `49121573107`, commit `716a70a2ae16b692b1665595a4bf35d9b396b764`, job `151103854750` SUCCESS। Steps में Java 17/Gradle 8.9/Android SDK 35 setup, तीनों Owner/Customer/Worker debug APK builds, package-ID/checksum verification और artifact upload सभी SUCCESS। Artifact `16678374646`, digest `sha256:493e8d5f2e91c663f7ee79c3f9478d9844a2c66d9441cd43622dcd0eb72963dc`, expiry 2026-12-27। ये debug APK हैं; release signing या device install/login सिद्ध नहीं।
+- **Supabase:** project `ravksityhiteskvmwqmf` ACTIVE_HEALTHY। Public tables की current listing में RLS enabled दिखा; मौजूदा shared `agent_tasks` (47 rows) और `agent_handoff_log` (113 rows) मौजूद हैं। कोई schema/migration apply नहीं हुई।
+- **AI 01–20 baseline:** canonical table की classifications इस run में source evidence से बदली नहीं गईं: #01 PARTIAL, #02 NOT_CONNECTED, #03 NOT_CONNECTED, #04 PARTIAL, #05 NOT_CONNECTED, #06 NOT_CONNECTED, #07 NOT_CONNECTED, #08 NOT_CONNECTED, #09 PARTIAL, #10 NOT_CONNECTED, #11 NOT_CONNECTED, #12 NOT_CONNECTED, #13 PARTIAL, #14 NOT_CONNECTED, #15 PARTIAL, #16 PARTIAL, #17 PARTIAL, #18 NOT_CONNECTED, #19 NOT_CONNECTED, #20 NOT_CONNECTED। कोई feature end-to-end provider + auth + durable persistence के साथ IMPLEMENTED_RUNTIME प्रमाणित नहीं; कोई standalone feature IMPLEMENTED_UI_ONLY के रूप में भी अलग प्रमाणित नहीं। Feature-wise source/gap विवरण ऊपर की canonical AI 01–20 table में कायम है।
+
+### B. इस run में किया गया काम
+
+1. GitHub branch inventory दोबारा पढ़ी: `main` और मौजूदा AI Core, final integration, Telegram login, Owner, Customer/Worker handoff, QA और backup branches मौजूद। कोई branch नहीं बनाई/हटाई।
+2. PR inventory में Owner delete/restore UI का PR #21 खुला और draft मिला; उसका प्रस्ताव existing audited soft-delete/restore RPC उपयोग करता है और स्वयं PR description के अनुसार database mutation/migration नहीं करता। Preview पर Owner-only behavior का परीक्षण अभी बाकी है।
+3. Vercel team inventory में existing Owner, Customer, Worker, bot-webhook, report, register और अन्य EarnReferIndia projects मिले; कोई project create नहीं किया।
+4. Owner control panel के हाल के deployments में Telegram-first login branch `eri/telegram-first-owner-login-2026-12-11`, commit `a30dc53517364e3f6b1295a25dc5d7c91a045df6`, deployment `dpl_Geuru4KDkkb7CtuYDwjGU7CvnuS9` READY मिला। यह deployment readiness है, successful Telegram authentication/browser acceptance नहीं।
+5. Supabase Edge Functions में चार ACTIVE functions मिले: `customer-portal-api` v2 (JWT verify ON), `market-connector-control` v1 (ON), `owner-task-handover` v1 (ON), और `telegram-login-verify` v3 (JWT verify OFF)। अंतिम setting को trust-boundary review की जरूरत है; यह अकेले vulnerability का प्रमाण नहीं। कोई function invoke/configure नहीं किया।
+6. Owner control panel Preview runtime logs के पिछले 30 मिनट में कोई log नहीं मिला; पिछले 24 घंटे के runtime error query में कोई error cluster नहीं मिला। Log absence को successful route test नहीं माना गया।
+7. Dropbox में `EarnReferIndia Master Evidence ZIP` खोज पर कोई match नहीं मिला। व्यापक `EarnReferIndia` search में केवल `/EarnReferIndia Project.txt` मिला। यह सीमित search है; इससे अन्य Library/local backup files की अनुपस्थिति सिद्ध नहीं होती। कोई backup overwrite नहीं किया।
+8. Automation/task records की जाँच में यह Master Build automation active है। कोई दूसरा task या automation नहीं बनाया/बदला।
+
+### C. IN PROGRESS
+
+| Workstream | स्थिति | Evidence / source | Test result | Dependency / अगला कदम |
+|---|---|---|---|---|
+| AI Core enabled-state fix | IN PROGRESS — isolated fix CI DONE | branch `eri/ai-core-reconciled-2026-12-11`, commit `469463271e5cfb65307cbaaa55b0b83c7af88f04`, PR #19, run `48645929788` | CI SUCCESS; Preview route, durable state और provider test नहीं | Claude: auth/approval/persistence review; फिर अलग Owner gate |
+| Final integration Android debug build | DONE — CI only | run `49121573107`, artifact `16678374646`, commit `716a70a2ae16b692b1665595a4bf35d9b396b764` | तीन debug APK build, package-ID/checksum और upload SUCCESS | QA Backup स्वतंत्र archive/APK checksum जाँचे; Chrome तभी device QA करे जब वास्तविक authorized device जुड़ा हो |
+| Owner Panel / Telegram-first login | IN PROGRESS | READY deployment `dpl_Geuru4KDkkb7CtuYDwjGU7CvnuS9`, commit `a30dc53517364e3f6b1295a25dc5d7c91a045df6` | Deployment READY; authenticated session और browser flow NOT TESTED | Claude trust boundary review; ChatGPT Owner Preview flow; फिर Chrome browser QA |
+| Customer Panel | IN PROGRESS | Existing Vercel Customer project और `customer-portal-api` v2 | इस run में route/login/role test नहीं | ChatGPT Owner contract के बाद synthetic Preview role test |
+| Worker Panel | BLOCKED pending role guard review | Existing Worker portal; prior register में strict role guard concern | इस run में authenticated Worker test नहीं | Claude/ChatGPT role guard और cross-panel isolation की source review |
+| Shared task/status/reminder/audit contract | IN PROGRESS — design only | Existing `agent_tasks` + `agent_handoff_log` | मौजूदा schema में workstream, typed evidence URL/commit, next action, retry, opt-out, last-attempted/delivered fields का पूरा contract नहीं | मौजूदा tables के ऊपर compatibility draft; schema बदलाव के लिए अलग Owner approval |
+| Owner delete/restore UI | IN PROGRESS | Draft PR #21, branch `eri/owner-soft-delete-ui-preview-2026-12-11`, commit `e439bf0a78b1d87ee7141f6ec9c5a416087e79a4` | PR source प्रस्ताव; Preview behavior test नहीं | Chrome/ChatGPT synthetic Preview tests; merge नहीं |
+
+### D. BLOCKED / WAITING
+
+- **Concrete AI provider — BLOCKED:** `AIProvider` interface के आगे कोई concrete zero-budget provider adapter प्रमाणित नहीं। कोई paid API नहीं call की।
+- **AI correction Preview — WAITING:** पिछली branch-specific Vercel search में `eri/ai-core-reconciled-2026-12-11` का Preview deployment नहीं मिला; इस run में भी उस branch पर deployment evidence नहीं मिला।
+- **Telegram verification trust boundary — BLOCKED for acceptance:** `telegram-login-verify` v3 में `verify_jwt=false`; source-level request identity/signature validation की Claude review आवश्यक। कोई security setting नहीं बदली।
+- **Security advisor — REVIEW REQUIRED:** Supabase security advisor ने findings लौटाईं; इनमें backup schema tables पर RLS-without-policy informational findings भी शामिल हैं। इनका scope/active schema पर असर अलग से review होना चाहिए। कोई remediation नहीं की।
+- **Chrome / QA Backup / external agents — WAITING:** इस run में कोई Chrome browser/device screenshot, QA Backup checksum report, Claude/Gemini claim या external agent test artifact प्राप्त नहीं हुआ। Task assignment execution नहीं है।
+- **Historical groups 1–4 और 5–8 — NOT RECONSTRUCTED:** canonical record में मूल checklist wording पूर्ण रूप से उपलब्ध नहीं; missing items का अनुमान नहीं लगाया गया।
+
+### E. NOT TESTED
+
+- नवीनतम Owner Telegram-first deployment पर वास्तविक OTP/magic-link/session login और logout।
+- Owner/Customer/Worker authenticated role isolation और cross-panel access।
+- AI provider inference, feature enable/disable persistence, server-side approval enforcement और response audit.
+- Reminder retry, opt-out, last-attempt/delivered persistence.
+- Telegram alert delivery; alerts DRAFT_ONLY, public auto-post OFF.
+- PR #21 delete/restore UI का Owner-only Preview व्यवहार।
+- तीनों APK का physical device installation/launch/login; release signing/distribution।
+- Full source ZIP inventory/checksum reconciliation; Dropbox search alone पर्याप्त नहीं।
+- Chrome screenshots, browser console, सभी primary routes का walkthrough।
+
+### F. सटीक अगला कदम और जिम्मेदार भूमिका
+
+1. **Claude — पहले:** `telegram-login-verify` v3 का source trust-boundary, Owner session verification, Worker role guard और AI server-side enabled/approval/persistence का read-only review। exact file paths, commit, tests और evidence लौटाए; Auth/RLS/security mutation नहीं।
+2. **ChatGPT — दूसरा:** उसी मौजूदा Owner Preview deployment/source पर AI Work Center route/API और Owner login UI का source-backed Preview slice; फिर Customer, फिर Worker। नया project/duplicate task system नहीं।
+3. **Chrome — निर्भर:** Owner Preview slice मिलने पर route, screenshot, console और login result; device केवल तभी जब वास्तविक authorized device connected हो।
+4. **Gemini — parallel:** AI 01–20 के Hindi/English positive/negative acceptance cases, feature-wise source expectation और test draft artifact।
+5. **QA Backup — parallel:** artifacts `16455402013` और `16678374646` की स्वतंत्र archive integrity तथा individual APK checksums की जाँच; debug-only label बनाए रखे।
+
+**समय लेखा:** इस run में engineering execution = read-only source/cloud inspection, CI/artifact verification और यह documentation append। Chrome/QA/external agent/device के लिए प्रतीक्षा समय engineering completion में नहीं जोड़ा गया।
+
+**Safety पुष्टि:** कोई production deploy/alias change, main merge, schema/migration/RLS/Auth/security/secret/webhook/permission mutation, paid API/billing, Telegram send/auto-post, real-user deletion, account/device creation, production APK signing/distribution नहीं किया गया। Fraud/duplicate FLAG_ONLY; Telegram alerts DRAFT_ONLY; training disabled; personal और Dating App projects इस register से बाहर।
