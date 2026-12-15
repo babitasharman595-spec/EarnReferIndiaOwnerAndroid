@@ -8,13 +8,19 @@ import android.view.View;
 import android.webkit.*;
 import android.net.Uri;
 import android.content.Intent;
+import android.provider.Settings;
 import android.widget.*;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
+import java.util.concurrent.Executor;
 
 public class MainActivity extends Activity {
     private FrameLayout root;
     private WebView web;
     private ProgressBar progress;
     private View errorView;
+    private boolean panelUnlocked = false;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -22,7 +28,109 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.rgb(11,18,32));
         root = new FrameLayout(this);
         setContentView(root);
-        openPanel(BuildConfig.PANEL_URL);
+        authenticateDeviceBiometric();
+    }
+
+    // Fingerprint or face only. Device PIN/password fallback is deliberately disabled.
+    private void authenticateDeviceBiometric() {
+        BiometricManager manager = BiometricManager.from(this);
+        int capability = manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK);
+        if (capability != BiometricManager.BIOMETRIC_SUCCESS) {
+            showBiometricSetup(capability);
+            return;
+        }
+
+        Executor executor = ContextCompat.getMainExecutor(this);
+        BiometricPrompt prompt = new BiometricPrompt(this, executor,
+            new BiometricPrompt.AuthenticationCallback() {
+                @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                    panelUnlocked = true;
+                    openPanel(BuildConfig.PANEL_URL);
+                }
+
+                @Override public void onAuthenticationError(int errorCode, CharSequence errString) {
+                    showBiometricRetry("अनलॉक नहीं हुआ। " + errString);
+                }
+
+                @Override public void onAuthenticationFailed() {
+                    // Keep the native biometric prompt open for another finger/face attempt.
+                }
+            });
+
+        BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
+            .setTitle("EarnReferIndia सुरक्षित लॉगिन")
+            .setSubtitle("Fingerprint या Face Unlock से आगे बढ़ें")
+            .setDescription("फोन का PIN या पासवर्ड विकल्प उपलब्ध नहीं है।")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+            .setNegativeButtonText("रद्द करें")
+            .build();
+        prompt.authenticate(info);
+    }
+
+    private void showBiometricSetup(int capability) {
+        String message;
+        if (capability == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED) {
+            message = "पहले फोन की Settings में Fingerprint या Face Unlock जोड़ें।";
+        } else if (capability == BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE) {
+            message = "इस फोन में समर्थित Fingerprint/Face Unlock हार्डवेयर उपलब्ध नहीं है।";
+        } else if (capability == BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE) {
+            message = "Biometric सेंसर अभी उपलब्ध नहीं है। थोड़ी देर बाद कोशिश करें।";
+        } else {
+            message = "Fingerprint या Face Unlock अभी उपलब्ध नहीं है।";
+        }
+        showBiometricScreen(message, true);
+    }
+
+    private void showBiometricRetry(String message) {
+        showBiometricScreen(message, false);
+    }
+
+    private void showBiometricScreen(String message, boolean offerSettings) {
+        root.removeAllViews();
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER);
+        panel.setPadding(28, 28, 28, 28);
+        panel.setBackgroundColor(Color.rgb(11,18,32));
+
+        TextView title = new TextView(this);
+        title.setText("EarnReferIndia");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(24);
+        title.setGravity(Gravity.CENTER);
+        panel.addView(title, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView detail = new TextView(this);
+        detail.setText(message);
+        detail.setTextColor(Color.LTGRAY);
+        detail.setTextSize(16);
+        detail.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams detailParams = new LinearLayout.LayoutParams(-1, -2);
+        detailParams.setMargins(0, 16, 0, 20);
+        panel.addView(detail, detailParams);
+
+        Button action = new Button(this);
+        action.setText(offerSettings ? "फोन की Biometric Settings खोलें" : "Fingerprint / Face से फिर कोशिश करें");
+        action.setOnClickListener(v -> {
+            if (offerSettings) {
+                try {
+                    if (android.os.Build.VERSION.SDK_INT >= 30) {
+                        Intent intent = new Intent(Settings.ACTION_BIOMETRIC_ENROLL);
+                        intent.putExtra(Settings.EXTRA_BIOMETRIC_AUTHENTICATORS_ALLOWED,
+                            BiometricManager.Authenticators.BIOMETRIC_WEAK);
+                        startActivity(intent);
+                    } else {
+                        startActivity(new Intent(Settings.ACTION_SECURITY_SETTINGS));
+                    }
+                } catch (Exception ignored) {
+                    startActivity(new Intent(Settings.ACTION_SETTINGS));
+                }
+            } else {
+                authenticateDeviceBiometric();
+            }
+        });
+        panel.addView(action, new LinearLayout.LayoutParams(-1, -2));
+        root.addView(panel, new FrameLayout.LayoutParams(-1, -1));
     }
 
     private void openPanel(String url) {
