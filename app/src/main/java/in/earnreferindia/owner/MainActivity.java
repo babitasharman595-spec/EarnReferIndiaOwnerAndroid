@@ -10,12 +10,13 @@ import android.net.Uri;
 import android.content.Intent;
 import android.provider.Settings;
 import android.widget.*;
+import androidx.fragment.app.FragmentActivity;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
 import java.util.concurrent.Executor;
 
-public class MainActivity extends Activity {
+public class MainActivity extends FragmentActivity {
     private FrameLayout root;
     private WebView web;
     private ProgressBar progress;
