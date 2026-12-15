@@ -4,8 +4,9 @@ const db=supabase.createClient(SB_URL,SB_KEY);
 let me=null,profile=null,worker=null,customer=null,active="Overview";
 const $=id=>document.getElementById(id);
 function msg(s){$("status").textContent=s}
-async function login(){msg("जाँच हो रही है…");const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){msg(error.message);return}await boot(data.user)}
-async function logout(){await db.auth.signOut();location.reload()}
+const telegramAuthPromise=import("../shared/telegram-auth.js").then(m=>m.createTelegramAuth(ROLE));
+async function login(){msg("Telegram login खोला जा रहा है…");const auth=await telegramAuthPromise;await auth.signIn()}
+async function logout(){const auth=await telegramAuthPromise;await auth.signOut()}
 async function boot(user){me=user;const p=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();if(p.error||!p.data||p.data.role!==ROLE){await db.auth.signOut();msg("इस पैनल के लिए अनुमति नहीं है।");return}profile=p.data;
 if(ROLE==="worker"){const q=await db.from("workers").select("*").eq("auth_user_id",user.id).maybeSingle();worker=q.data}
 if(ROLE==="customer"){const q=await db.from("customers").select("*").eq("auth_user_id",user.id).maybeSingle();if(q.error||!q.data){await db.auth.signOut();msg("Customer profile link नहीं मिला। कृपया Owner से जाँच करवाएँ।");return}customer=q.data}
@@ -38,12 +39,12 @@ else if(label==="My Commissions"){v.innerHTML=table(await getRows("commissions",
 }
 }catch(e){v.innerHTML='<div class="notice">डेटा लोड नहीं हुआ: '+esc(e.message||e)+'</div>'}}
 async function addLead(){const {error}=await db.from("leads").insert({worker_id:worker.id,customer_name:$("ln").value.trim(),customer_mobile:$("lm").value.trim(),requirement:$("lr").value.trim()});$("actionmsg").textContent=error?error.message:"Lead submit हो गई।";if(!error)show("My Leads",document.querySelector(".tabs button:nth-child(4)"))}
-db.auth.getSession().then(({data})=>{if(data.session)boot(data.session.user)});
+telegramAuthPromise.then(async auth=>{const verified=await auth.getVerifiedUser();if(verified)await boot(verified.user)}).catch(e=>msg("Telegram login: "+(e.message||e)));
 
 $("loginBtn").addEventListener("click", async () => {
   const button = $("loginBtn"); button.disabled = true;
   try { await login(); } catch (e) { msg("लॉगिन में समस्या: " + (e.message || e)); }
   finally { button.disabled = false; }
 });
-$("password").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("loginBtn").click(); } });
+
 $("logoutBtn").addEventListener("click", async () => { try { await logout(); } catch (e) { msg("Logout में समस्या: " + (e.message || e)); } });

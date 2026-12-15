@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - eri/owner-android-source-handoff-2026-12-04
+      - eri/telegram-first-owner-login-2026-12-11
 permissions:
   contents: read
 jobs:
@@ -44,13 +45,13 @@ jobs:
             APK="app/build/outputs/apk/$panel/debug/app-$panel-debug.apk"
             test -s "$APK"
             "$AAPT" dump badging "$APK" | grep -F "package: name='in.earnreferindia.$panel'"
-            cp "$APK" "release/EarnReferIndia-$panel-0.2.4-debug.apk"
+            cp "$APK" "release/EarnReferIndia-$panel-0.2.5-debug.apk"
           done
           (cd release && sha256sum *.apk > SHA256SUMS.txt)
       - name: Upload three panel APKs
         uses: actions/upload-artifact@v4
         with:
-          name: EarnReferIndia-Panel-APKs-0.2.4-debug
+          name: EarnReferIndia-Panel-APKs-0.2.5-debug
           path: release/*
           if-no-files-found: error
           retention-days: 14
