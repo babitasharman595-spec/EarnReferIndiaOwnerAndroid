@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - eri/owner-android-source-handoff-2026-12-04
+      - eri/owner-panel-ready-2026-12-10
     paths:
       - 'panels/**'
       - 'telegram-bridge/**'
@@ -26,5 +27,7 @@ jobs:
           node --check panels/owner/app.mjs
           node --check panels/customer/app.js
           node --check panels/worker/app.js
-      - name: Run Telegram bridge unit tests
-        run: node --test telegram-bridge/test/*.test.js
+      - name: Run panel and Telegram unit tests
+        run: |
+          node --test panels/owner/test/*.test.mjs
+          node --test telegram-bridge/test/*.test.js
