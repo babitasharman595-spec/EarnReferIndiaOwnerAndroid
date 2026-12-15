@@ -8,6 +8,19 @@ android {
         buildConfig true
     }
 
+    // Compile the existing shared AI core into all three existing panel variants.
+    // This makes the approved coordinator available to the host app without
+    // creating a second product or replacing any existing panel.
+    sourceSets {
+        main.java.srcDir '../ai-core/src/main/java'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+        coreLibraryDesugaringEnabled true
+    }
+
     defaultConfig {
         minSdk 23
         targetSdk 35
@@ -37,4 +50,8 @@ android {
             resValue 'string', 'app_name', 'EarnReferIndia Worker'
         }
     }
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
 }
