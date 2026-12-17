@@ -12,7 +12,7 @@ Isolated module for relaying **already-declared public Win Go 30s results** to `
 
 ## Expected feed contract
 
-Configure `BDG_RESULTS_FEED_URL` only after confirming an official public HTTPS JSON feed on an allowlisted host. The endpoint must return one declared result:
+Configure `BDG_RESULTS_FEED_URL` only after confirming an official public HTTPS JSON feed on an allowlisted host. The endpoint must return one declared result for Win Go 30s, 1Min, 3Min, or 5Min:
 
 ```json
 {
