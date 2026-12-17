@@ -13,20 +13,23 @@ function allowedFeedUrl(raw, allowlist) {
 
 function validateResult(data, sourceUrl) {
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid result payload");
-  const game = String(data.game ?? "");
-  const period = String(data.period ?? "");
-  const declaredResult = String(data.result ?? "");
-  const declaredAt = String(data.declaredAt ?? "");
-  if (!game || game.length > 80 || !period || period.length > 80 || !declaredResult || declaredResult.length > 120) {
+  const rawGame = String(data.game ?? "").trim();
+  const period = String(data.period ?? "").trim();
+  const declaredResult = String(data.result ?? "").trim();
+  const declaredAt = String(data.declaredAt ?? "").trim();
+  if (!rawGame || rawGame.length > 80 || !period || period.length > 80 || !declaredResult || declaredResult.length > 120) {
     throw new Error("Required declared-result fields are missing or too long");
   }
-  if (!/^Win Go 30s$/i.test(game)) throw new Error("Unexpected game; only Win Go 30s is enabled");
+  const gameMatch = rawGame.replace(/\\s+/g, " ").match(/^Win\\s*Go\\s*(30s|1m|1min|3m|3min|5m|5min)$/i);
+  if (!gameMatch) throw new Error("Unexpected game; supported periods are Win Go 30s, 1Min, 3Min and 5Min");
+  const periodCode = gameMatch[1].toLowerCase();
+  const game = periodCode === "30s" ? "Win Go 30s" : "Win Go " + periodCode.replace("min", "Min").replace(/^([135])m$/, "$1Min");
   if (!declaredAt || Number.isNaN(Date.parse(declaredAt))) throw new Error("A valid declaredAt timestamp is required");
   const parsedSource = new URL(String(data.sourceUrl ?? sourceUrl));
   if (parsedSource.protocol !== "https:" || parsedSource.hostname !== new URL(sourceUrl).hostname) {
     throw new Error("Source URL does not match the configured feed host");
   }
-  return { game: "Win Go 30s", period, result: declaredResult, declaredAt: new Date(declaredAt).toISOString(), sourceUrl: parsedSource.href };
+  return { game, period, result: declaredResult, declaredAt: new Date(declaredAt).toISOString(), sourceUrl: parsedSource.href };
 }
 
 function formatPost(r) {
