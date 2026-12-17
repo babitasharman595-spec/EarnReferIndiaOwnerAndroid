@@ -43,7 +43,7 @@ function createHandler(env=process.env, fetchImpl=fetch) {
    if(!targets.length){res.statusCode=200;return res.end(JSON.stringify({ok:true,ignored:true,reason:'chat_not_allowlisted'}));}
    const source=String(msg.chat.title||msg.chat.username||msg.chat.id).slice(0,100);
    const from=String(msg.from?.username?'@'+msg.from.username:(msg.from?.first_name||'Telegram user')).slice(0,80);
-   const relayText=('[EarnReferIndia Bridge · '+source+']\\n'+from+': '+msg.text.slice(0,MAX_TEXT_CHARS)).slice(0,3900);
+   const relayText=('[EarnReferIndia Bridge · '+source+']\n'+from+': '+msg.text.slice(0,MAX_TEXT_CHARS)).slice(0,3900);
    const results=await Promise.all(targets.map(async chat_id=>{
     const r=await fetchImpl('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat_id,text:relayText,disable_web_page_preview:true})});
     const d=await r.json().catch(()=>({}));return {ok:r.ok&&d.ok===true,error_code:d.error_code||null};
