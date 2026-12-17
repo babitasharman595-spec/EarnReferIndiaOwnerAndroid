@@ -10,9 +10,16 @@ Isolated module for relaying **already-declared public Win Go 30s results** to `
 - `BDG_SOURCE_VERIFIED` defaults to false and `BDG_AUTO_POST` defaults to false. The monitor therefore fails closed until the source is verified and configuration is deliberately completed.
 - In-memory duplicate protection is for local tests only. Production requires a durable idempotency store (e.g. existing database integration) before auto-posting.
 
+## Telegram routing
+
+- Win Go 30s results route only to `@Earn_Refer_India`.
+- Win Go 1Min results route only to `@EarnReferIndiaOffers63`.
+- Other game periods are rejected; no deposit, withdrawal, payment, or betting controls are included.
+- Delivery remains disabled until the official public source is verified, secrets are configured securely, and channel posting permissions are tested.
+
 ## Expected feed contract
 
-Configure `BDG_RESULTS_FEED_URL` only after confirming an official public HTTPS JSON feed on an allowlisted host. The endpoint must return one declared result for Win Go 30s, 1Min, 3Min, or 5Min:
+Configure `BDG_RESULTS_FEED_URL` only after confirming an official public HTTPS JSON feed on an allowlisted host. The endpoint must return one declared result for Win Go 30s or Win Go 1Min:
 
 ```json
 {
