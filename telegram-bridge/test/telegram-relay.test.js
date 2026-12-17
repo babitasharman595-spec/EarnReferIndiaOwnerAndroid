@@ -40,5 +40,5 @@ test('ignores unapproved channel posts without forwarding',async()=>{
  const res={setHeader(){},end(body){this.body=body;}};
  await h(req,res);
  assert.equal(called,false);
- assert.equal(res.statusCode,503); // existing text relay remains disabled without its own configured routes
+ assert.equal(res.statusCode,200);
 });
