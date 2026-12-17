@@ -31,18 +31,12 @@ function validateResult(data, sourceUrl) {
 
 function formatPost(r) {
   return [
-    "🇮🇳 EARN REFER INDIA",
-    "🔴 BDG RESULT UPDATE",
-    "",
+    "🔴 LIVE RESULT",
     "Game: " + r.game,
     "Period: " + r.period,
-    "Declared Result: " + r.result,
-    "Source: " + r.sourceUrl,
+    "Result: " + r.result,
     "Declared At: " + r.declaredAt,
-    "Status: VERIFIED",
-    "",
-    "⚠️ यह केवल घोषित परिणाम की जानकारी है।",
-    "यह Betting Advice नहीं है।"
+    "Status: SOURCE VERIFIED"
   ].join("\n");
 }
 
