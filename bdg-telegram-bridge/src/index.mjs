@@ -17,7 +17,7 @@ function allowedFeedUrl(raw, allowlist) {
 
 function validateResult(data, sourceUrl) {
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid result payload");
-  const rawGame = String(data.game ?? "").trim().replace(/\\s+/g, " ");
+  const rawGame = String(data.game ?? "").trim().replace(/\s+/g, " ");
   const period = String(data.period ?? "").trim();
   const declaredResult = String(data.result ?? "").trim();
   const declaredAt = String(data.declaredAt ?? "").trim();
@@ -46,7 +46,7 @@ function formatPost(r) {
     "Status: SOURCE VERIFIED",
     "",
     "Telegram Support: " + SUPPORT_ID
-  ].join("\\n");
+  ].join("\n");
 }
 
 export function createMemoryStore() {
