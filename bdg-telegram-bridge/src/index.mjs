@@ -1,6 +1,9 @@
 import { setTimeout as delay } from "node:timers/promises";
 
-const DEFAULT_CHANNEL = "@Earn_Refer_India";
+const CHANNEL_BY_GAME = Object.freeze({
+  "Win Go 30s": "@Earn_Refer_India",
+  "Win Go 1Min": "@EarnReferIndiaOffers63"
+});
 const MAX_RESPONSE_BYTES = 256 * 1024;
 
 function allowedFeedUrl(raw, allowlist) {
@@ -21,9 +24,10 @@ function validateResult(data, sourceUrl) {
     throw new Error("Required declared-result fields are missing or too long");
   }
   const gameMatch = rawGame.replace(/\s+/g, " ").match(/^Win\s*Go\s*(30s|1m|1min|3m|3min|5m|5min)$/i);
-  if (!gameMatch) throw new Error("Unexpected game; supported periods are Win Go 30s, 1Min, 3Min and 5Min");
+  if (!gameMatch) throw new Error("Unexpected game; only Win Go 30s and Win Go 1Min are enabled");
   const periodCode = gameMatch[1].toLowerCase();
-  const game = periodCode === "30s" ? "Win Go 30s" : "Win Go " + periodCode.replace("min", "Min").replace(/^([135])m$/, "$1Min");
+  const game = periodCode === "30s" ? "Win Go 30s" : "Win Go 1Min";
+  if (!Object.hasOwn(CHANNEL_BY_GAME, game)) throw new Error("No Telegram channel is configured for this game");
   if (!declaredAt || Number.isNaN(Date.parse(declaredAt))) throw new Error("A valid declaredAt timestamp is required");
   const parsedSource = new URL(String(data.sourceUrl ?? sourceUrl));
   if (parsedSource.protocol !== "https:" || parsedSource.hostname !== new URL(sourceUrl).hostname) {
@@ -61,7 +65,6 @@ export function createMonitor(env = process.env, deps = {}) {
   const autoPost = String(env.BDG_AUTO_POST ?? "false").toLowerCase() === "true";
   const sourceVerified = String(env.BDG_SOURCE_VERIFIED ?? "false").toLowerCase() === "true";
   const token = String(env.TELEGRAM_BOT_TOKEN ?? "");
-  const channel = String(env.TELEGRAM_CHANNEL_ID ?? DEFAULT_CHANNEL);
   const pollMs = Math.max(30_000, Number(env.BDG_POLL_MS ?? 30_000) || 30_000);
 
   async function pollOnce() {
@@ -79,6 +82,7 @@ export function createMonitor(env = process.env, deps = {}) {
     if (await store.hasSeen(key)) return { status: "DUPLICATE", period: result.period };
     if (!autoPost) return { status: "DRAFT_ONLY", period: result.period, message: formatPost(result) };
     if (!token) return { status: "BLOCKED", reason: "Telegram bot token is not configured" };
+    const channel = CHANNEL_BY_GAME[result.game];
     const sent = await fetchImpl("https://api.telegram.org/bot" + token + "/sendMessage", {
       method: "POST",
       headers: { "content-type": "application/json" },
