@@ -1,0 +1,111 @@
+import { setTimeout as delay } from "node:timers/promises";
+
+const DEFAULT_CHANNEL = "@Earn_Refer_India";
+const MAX_RESPONSE_BYTES = 256 * 1024;
+
+function allowedFeedUrl(raw, allowlist) {
+  const u = new URL(raw);
+  if (u.protocol !== "https:") throw new Error("Feed must use HTTPS");
+  if (!allowlist.includes(u.hostname.toLowerCase())) throw new Error("Feed host is not allowlisted");
+  if (u.username || u.password) throw new Error("Credentials in feed URL are forbidden");
+  return u;
+}
+
+function validateResult(data, sourceUrl) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid result payload");
+  const game = String(data.game ?? "");
+  const period = String(data.period ?? "");
+  const declaredResult = String(data.result ?? "");
+  const declaredAt = String(data.declaredAt ?? "");
+  if (!game || game.length > 80 || !period || period.length > 80 || !declaredResult || declaredResult.length > 120) {
+    throw new Error("Required declared-result fields are missing or too long");
+  }
+  if (!/^Win Go 30s$/i.test(game)) throw new Error("Unexpected game; only Win Go 30s is enabled");
+  if (!declaredAt || Number.isNaN(Date.parse(declaredAt))) throw new Error("A valid declaredAt timestamp is required");
+  const parsedSource = new URL(String(data.sourceUrl ?? sourceUrl));
+  if (parsedSource.protocol !== "https:" || parsedSource.hostname !== new URL(sourceUrl).hostname) {
+    throw new Error("Source URL does not match the configured feed host");
+  }
+  return { game: "Win Go 30s", period, result: declaredResult, declaredAt: new Date(declaredAt).toISOString(), sourceUrl: parsedSource.href };
+}
+
+function formatPost(r) {
+  return [
+    "🇮🇳 EARN REFER INDIA",
+    "🔴 BDG RESULT UPDATE",
+    "",
+    "Game: " + r.game,
+    "Period: " + r.period,
+    "Declared Result: " + r.result,
+    "Source: " + r.sourceUrl,
+    "Declared At: " + r.declaredAt,
+    "Status: VERIFIED",
+    "",
+    "⚠️ यह केवल घोषित परिणाम की जानकारी है।",
+    "यह Betting Advice नहीं है।"
+  ].join("\n");
+}
+
+export function createMemoryStore() {
+  const seen = new Set();
+  return {
+    async hasSeen(key) { return seen.has(key); },
+    async markSeen(key) { seen.add(key); }
+  };
+}
+
+export function createMonitor(env = process.env, deps = {}) {
+  const fetchImpl = deps.fetch ?? fetch;
+  const store = deps.store ?? createMemoryStore();
+  const now = deps.now ?? (() => new Date());
+  const allowlist = String(env.BDG_SOURCE_HOST_ALLOWLIST ?? "")
+    .split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
+  const feedRaw = String(env.BDG_RESULTS_FEED_URL ?? "");
+  const autoPost = String(env.BDG_AUTO_POST ?? "false").toLowerCase() === "true";
+  const sourceVerified = String(env.BDG_SOURCE_VERIFIED ?? "false").toLowerCase() === "true";
+  const token = String(env.TELEGRAM_BOT_TOKEN ?? "");
+  const channel = String(env.TELEGRAM_CHANNEL_ID ?? DEFAULT_CHANNEL);
+  const pollMs = Math.max(30_000, Number(env.BDG_POLL_MS ?? 30_000) || 30_000);
+
+  async function pollOnce() {
+    if (!feedRaw || !allowlist.length) return { status: "BLOCKED", reason: "Official public results feed is not configured" };
+    if (!sourceVerified) return { status: "BLOCKED", reason: "Source has not been technically verified" };
+    const feedUrl = allowedFeedUrl(feedRaw, allowlist);
+    const response = await fetchImpl(feedUrl, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error("Results feed returned HTTP " + response.status);
+    const declaredLength = Number(response.headers.get("content-length") ?? 0);
+    if (declaredLength > MAX_RESPONSE_BYTES) throw new Error("Feed response too large");
+    const raw = await response.text();
+    if (Buffer.byteLength(raw) > MAX_RESPONSE_BYTES) throw new Error("Feed response too large");
+    const result = validateResult(JSON.parse(raw), feedUrl.href);
+    const key = result.game + ":" + result.period;
+    if (await store.hasSeen(key)) return { status: "DUPLICATE", period: result.period };
+    if (!autoPost) return { status: "DRAFT_ONLY", period: result.period, message: formatPost(result) };
+    if (!token) return { status: "BLOCKED", reason: "Telegram bot token is not configured" };
+    const sent = await fetchImpl("https://api.telegram.org/bot" + token + "/sendMessage", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ chat_id: channel, text: formatPost(result), disable_web_page_preview: true })
+    });
+    const payload = await sent.json().catch(() => ({}));
+    if (!sent.ok || payload.ok !== true) throw new Error("Telegram delivery failed");
+    await store.markSeen(key);
+    return { status: "POSTED", period: result.period, messageId: payload.result?.message_id ?? null };
+  }
+
+  async function run(signal) {
+    while (!signal?.aborted) {
+      try { await pollOnce(); } catch (error) { deps.onError?.(String(error?.message ?? error)); }
+      await delay(pollMs, undefined, { signal }).catch(() => {});
+    }
+  }
+  return { pollOnce, run };
+}
+
+if (import.meta.url === new URL(process.argv[1] ?? "", "file:").href) {
+  const controller = new AbortController();
+  process.on("SIGINT", () => controller.abort());
+  process.on("SIGTERM", () => controller.abort());
+  const monitor = createMonitor(process.env, { onError: message => console.error("[BDG monitor]", message) });
+  await monitor.run(controller.signal);
+}
