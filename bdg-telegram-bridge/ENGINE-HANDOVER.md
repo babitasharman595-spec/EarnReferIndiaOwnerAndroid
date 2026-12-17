@@ -1,0 +1,21 @@
+# BDG_MASTER_ENGINE handover
+
+## Engine composition
+- Main engine: Node.js, `src/index.mjs`.
+- Java controller: `java/src/main/java/com/earnreferindia/bdg/BdgEngine.java`; launches the Node process and forwards logs.
+- Termux runner: `termux-start.sh`; runs tests, loads local `.env`, checks required gates, then starts Node.
+- Telegram routing: Win Go 30s -> `@Earn_Refer_India`; Win Go 1Min -> `@EarnReferIndiaOffers63`.
+- Support: `@ONLINEWORKSuppor`.
+
+## Run in Termux
+1. Install Node.js 20+ and a JDK.
+2. Put this folder at `$HOME/BDG_MASTER_ENGINE`.
+3. Copy `.env.example` to `.env` and fill only verified values. Never commit `.env`.
+4. Run `bash termux-start.sh`.
+
+## Important unresolved inputs
+The owner handover did not include an official public result-feed URL or API documentation. The three website homepages are not themselves proof of a public result API. Until the exact public endpoint and its response format are independently verified, keep `BDG_SOURCE_VERIFIED=false` and do not publish any result as verified.
+
+The bot token must be placed in local Termux environment secrets and the bot must have posting permission in both channels. Durable duplicate protection and Miss Rozi service credentials/endpoint are also not supplied; these are not represented as connected.
+
+This handover is a combined source-code package, not evidence that a Termux process is currently running on the owner's phone.
