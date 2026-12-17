@@ -33,6 +33,7 @@ function createHandler(env=process.env, fetchImpl=fetch) {
      if(!r.ok||d.ok!==true){res.statusCode=502;return res.end(JSON.stringify({ok:false,error:'bdg_forward_failed',telegram_error_code:d.error_code||null}));}
      res.statusCode=200;return res.end(JSON.stringify({ok:true,bdgForwarded:true,destination,message_id:d.result?.message_id||null}));
     }
+    res.statusCode=200;return res.end(JSON.stringify({ok:true,ignored:true,reason:'bdg_source_not_allowlisted'}));
    }
    const msg=getMessage(update);
    if(!msg||msg.from?.is_bot||typeof msg.text!=='string'||!msg.chat?.id){res.statusCode=200;return res.end(JSON.stringify({ok:true,ignored:true}));}
