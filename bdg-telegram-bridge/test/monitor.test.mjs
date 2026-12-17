@@ -9,29 +9,52 @@ const env = {
   BDG_AUTO_POST: "false",
   BDG_POLL_MS: "30000"
 };
-const result = { game:"Win Go 30s", period:"P-100", result:"Red 7", declaredAt:"2026-12-17T10:00:00Z", sourceUrl:"https://bdgwin-lotto.com/api/public/results" };
+const makeResult = (game = "Win Go 30s") => ({
+  game, period: "P-100", result: "Red 7",
+  declaredAt: "2026-12-17T10:00:00Z",
+  sourceUrl: "https://bdgwin-lotto.com/api/public/results"
+});
+const mockFetch = payload => async () => ({
+  ok: true,
+  headers: { get: () => String(JSON.stringify(payload).length) },
+  text: async () => JSON.stringify(payload)
+});
 
 test("blocks unverified source", async () => {
-  const monitor = createMonitor({...env, BDG_SOURCE_VERIFIED:"false"});
+  const monitor = createMonitor({ ...env, BDG_SOURCE_VERIFIED: "false" });
   assert.equal((await monitor.pollOnce()).status, "BLOCKED");
 });
 
-test("rejects unexpected or invalid source host before fetch", async () => {
-  const monitor = createMonitor({...env, BDG_RESULTS_FEED_URL:"http://localhost/private"}, {fetch:async()=>{throw new Error("must not fetch");}});
+test("rejects non-HTTPS or non-allowlisted feed before fetch", async () => {
+  const monitor = createMonitor({ ...env, BDG_RESULTS_FEED_URL: "http://localhost/private" }, {
+    fetch: async () => { throw new Error("must not fetch"); }
+  });
   await assert.rejects(monitor.pollOnce(), /HTTPS|allowlisted/);
 });
 
-test("valid feed creates a draft, never posts in draft mode", async () => {
-  let calls=0;
-  const monitor=createMonitor(env,{store:createMemoryStore(),fetch:async()=>({ok:true,headers:{get:()=>String(JSON.stringify(result).length)},text:async()=>JSON.stringify(result)} )});
-  const out=await monitor.pollOnce();
-  assert.equal(out.status,"DRAFT_ONLY");
-  assert.match(out.message,/Declared Result: Red 7/);
-  assert.equal(calls,0);
+test("formats 30-second result and support ID without posting", async () => {
+  const monitor = createMonitor(env, { fetch: mockFetch(makeResult()), store: createMemoryStore() });
+  const out = await monitor.pollOnce();
+  assert.equal(out.status, "DRAFT_ONLY");
+  assert.match(out.message, /Game: Win Go 30s/);
+  assert.match(out.message, /Result: Red 7/);
+  assert.match(out.message, /Telegram Support: @ONLINEWORKSuppor/);
 });
 
-test("duplicate period is not drafted twice after durable-store mark", async () => {
-  const store={hasSeen:async()=>true,markSeen:async()=>{}};
-  const monitor=createMonitor(env,{store,fetch:async()=>({ok:true,headers:{get:()=>null},text:async()=>JSON.stringify(result)})});
-  assert.equal((await monitor.pollOnce()).status,"DUPLICATE");
+test("routes one-minute result to the one-minute channel in draft", async () => {
+  const monitor = createMonitor(env, { fetch: mockFetch(makeResult("Win Go 1Min")) });
+  const out = await monitor.pollOnce();
+  assert.equal(out.status, "DRAFT_ONLY");
+  assert.match(out.message, /Game: Win Go 1Min/);
+});
+
+test("rejects unsupported game periods instead of mislabeling them", async () => {
+  const monitor = createMonitor(env, { fetch: mockFetch(makeResult("Win Go 3Min")) });
+  await assert.rejects(monitor.pollOnce(), /only Win Go 30s and Win Go 1Min/);
+});
+
+test("does not draft a duplicate period", async () => {
+  const store = { hasSeen: async () => true, markSeen: async () => {} };
+  const monitor = createMonitor(env, { fetch: mockFetch(makeResult()), store });
+  assert.equal((await monitor.pollOnce()).status, "DUPLICATE");
 });
