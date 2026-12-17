@@ -4,6 +4,7 @@ const CHANNEL_BY_GAME = Object.freeze({
   "Win Go 30s": "@Earn_Refer_India",
   "Win Go 1Min": "@EarnReferIndiaOffers63"
 });
+const SUPPORT_ID = "@ONLINEWORKSuppor";
 const MAX_RESPONSE_BYTES = 256 * 1024;
 
 function allowedFeedUrl(raw, allowlist) {
@@ -16,18 +17,17 @@ function allowedFeedUrl(raw, allowlist) {
 
 function validateResult(data, sourceUrl) {
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid result payload");
-  const rawGame = String(data.game ?? "").trim();
+  const rawGame = String(data.game ?? "").trim().replace(/\\s+/g, " ");
   const period = String(data.period ?? "").trim();
   const declaredResult = String(data.result ?? "").trim();
   const declaredAt = String(data.declaredAt ?? "").trim();
-  if (!rawGame || rawGame.length > 80 || !period || period.length > 80 || !declaredResult || declaredResult.length > 120) {
+  if (!period || period.length > 80 || !declaredResult || declaredResult.length > 120) {
     throw new Error("Required declared-result fields are missing or too long");
   }
-  const gameMatch = rawGame.replace(/\s+/g, " ").match(/^Win\s*Go\s*(30s|1m|1min|3m|3min|5m|5min)$/i);
-  if (!gameMatch) throw new Error("Unexpected game; only Win Go 30s and Win Go 1Min are enabled");
-  const periodCode = gameMatch[1].toLowerCase();
-  const game = periodCode === "30s" ? "Win Go 30s" : "Win Go 1Min";
-  if (!Object.hasOwn(CHANNEL_BY_GAME, game)) throw new Error("No Telegram channel is configured for this game");
+  const gameKey = rawGame.toLowerCase();
+  const game = gameKey === "win go 30s" ? "Win Go 30s"
+    : ["win go 1m", "win go 1min"].includes(gameKey) ? "Win Go 1Min" : null;
+  if (!game) throw new Error("Unexpected game; only Win Go 30s and Win Go 1Min are enabled");
   if (!declaredAt || Number.isNaN(Date.parse(declaredAt))) throw new Error("A valid declaredAt timestamp is required");
   const parsedSource = new URL(String(data.sourceUrl ?? sourceUrl));
   if (parsedSource.protocol !== "https:" || parsedSource.hostname !== new URL(sourceUrl).hostname) {
@@ -43,8 +43,10 @@ function formatPost(r) {
     "Period: " + r.period,
     "Result: " + r.result,
     "Declared At: " + r.declaredAt,
-    "Status: SOURCE VERIFIED"
-  ].join("\n");
+    "Status: SOURCE VERIFIED",
+    "",
+    "Telegram Support: " + SUPPORT_ID
+  ].join("\\n");
 }
 
 export function createMemoryStore() {
@@ -58,7 +60,6 @@ export function createMemoryStore() {
 export function createMonitor(env = process.env, deps = {}) {
   const fetchImpl = deps.fetch ?? fetch;
   const store = deps.store ?? createMemoryStore();
-  const now = deps.now ?? (() => new Date());
   const allowlist = String(env.BDG_SOURCE_HOST_ALLOWLIST ?? "")
     .split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
   const feedRaw = String(env.BDG_RESULTS_FEED_URL ?? "");
@@ -91,12 +92,17 @@ export function createMonitor(env = process.env, deps = {}) {
     const payload = await sent.json().catch(() => ({}));
     if (!sent.ok || payload.ok !== true) throw new Error("Telegram delivery failed");
     await store.markSeen(key);
-    return { status: "POSTED", period: result.period, messageId: payload.result?.message_id ?? null };
+    return { status: "POSTED", game: result.game, channel, period: result.period, messageId: payload.result?.message_id ?? null };
   }
 
   async function run(signal) {
     while (!signal?.aborted) {
-      try { await pollOnce(); } catch (error) { deps.onError?.(String(error?.message ?? error)); }
+      try {
+        const outcome = await pollOnce();
+        deps.onStatus?.(outcome);
+      } catch (error) {
+        deps.onError?.(String(error?.message ?? error));
+      }
       await delay(pollMs, undefined, { signal }).catch(() => {});
     }
   }
@@ -107,6 +113,9 @@ if (import.meta.url === new URL(process.argv[1] ?? "", "file:").href) {
   const controller = new AbortController();
   process.on("SIGINT", () => controller.abort());
   process.on("SIGTERM", () => controller.abort());
-  const monitor = createMonitor(process.env, { onError: message => console.error("[BDG monitor]", message) });
+  const monitor = createMonitor(process.env, {
+    onStatus: status => console.log("[BDG monitor]", JSON.stringify(status)),
+    onError: message => console.error("[BDG monitor]", message)
+  });
   await monitor.run(controller.signal);
 }
