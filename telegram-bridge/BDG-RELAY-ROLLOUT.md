@@ -23,3 +23,10 @@ This code does not set or change the Telegram webhook. The existing webhook must
 Durable duplicate suppression is not yet implemented in this bridge. Do not enable production forwarding until a persistent idempotency store is connected and tested. The in-memory runtime of a serverless function is not durable.
 
 Run `npm test` before deployment. Never commit secrets.
+
+## Integration audit snapshot (2026-12-18)
+- Existing Vercel project environment-variable names were inspected without decrypting values.
+- Production currently has the Telegram bot token and webhook secret entries.
+- The required `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` entries are not present in the inspected project environment list.
+- Therefore the new relay code will deliberately refuse BDG forwarding until the persistent store migration is approved/applied and both server-only variables are configured.
+- No production environment variables, webhook settings, deployment, or database schema were changed during this audit.
