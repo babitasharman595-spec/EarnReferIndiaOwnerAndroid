@@ -3,7 +3,7 @@ const GAME_PERIODS = Object.freeze({ "Win Go 30s": 30, "Win Go 1Min": 60 });
 export function normalizeDeclaredResult({ game, period, number, declaredAt, source = "screenshot" }) {
   if (!Object.hasOwn(GAME_PERIODS, game)) throw new Error("Unsupported Win Go game");
   const id = String(period ?? "").trim();
-  if (!/^\\d{10,30}$/.test(id)) throw new Error("Invalid period ID");
+  if (!/^\d{10,30}$/.test(id)) throw new Error("Invalid period ID");
   const n = Number(number);
   if (!Number.isInteger(n) || n < 0 || n > 9) throw new Error("Win Go number must be an integer from 0 to 9");
   const timestamp = Date.parse(declaredAt);
