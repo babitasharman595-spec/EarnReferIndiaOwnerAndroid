@@ -5,6 +5,21 @@ function parseIds(value) { return [...new Set(String(value || '').split(',').map
 function safeEqual(a,b) { const aa=Buffer.from(String(a||''),'utf8'), bb=Buffer.from(String(b||''),'utf8'); return aa.length===bb.length && aa.length>0 && crypto.timingSafeEqual(aa,bb); }
 function getMessage(u) { return u?.message || u?.channel_post || u?.edited_message || u?.edited_channel_post || null; }
 function getTargets(source, partner, eri) { const s=String(source); if(partner.includes(s)) return eri.filter(x=>x!==s); if(eri.includes(s)) return partner.filter(x=>x!==s); return []; }
+
+async function sendTelegramMessage({ token, chatId, text, fetchImpl = fetch }) {
+ if (!token || !chatId || typeof text !== 'string' || !text.trim()) {
+  return { ok: false, messageId: null, errorCode: 'invalid_send_arguments' };
+ }
+ const response = await fetchImpl('https://api.telegram.org/bot'+token+'/sendMessage', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true })
+ });
+ const payload = await response.json().catch(() => ({}));
+ const ok = Boolean(response.ok && payload.ok === true && payload.result?.message_id != null);
+ return { ok, messageId: ok ? payload.result.message_id : null, errorCode: ok ? null : (payload.error_code || 'telegram_delivery_failed') };
+}
+
 function createHandler(env=process.env, fetchImpl=fetch) {
  return async function telegramRelay(req,res) {
   if(req.method==='GET' && req.url==='/api/telegram-relay'){res.statusCode=200;return res.end(JSON.stringify({service:'earnreferindia-telegram-bridge',status:'ready',configured:Boolean(env.TELEGRAM_BOT_TOKEN&&env.TELEGRAM_WEBHOOK_SECRET&&env.PARTNER_CHAT_IDS&&env.ERI_CHAT_IDS)}));}
@@ -25,12 +40,11 @@ function createHandler(env=process.env, fetchImpl=fetch) {
    const from=String(msg.from?.username?'@'+msg.from.username:(msg.from?.first_name||'Telegram user')).slice(0,80);
    const relayText=('[EarnReferIndia Bridge · '+source+']\n'+from+': '+msg.text.slice(0,MAX_TEXT_CHARS)).slice(0,3900);
    const results=await Promise.all(targets.map(async chat_id=>{
-    const r=await fetchImpl('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat_id,text:relayText,disable_web_page_preview:true})});
-    const d=await r.json().catch(()=>({}));return {ok:r.ok&&d.ok===true,error_code:d.error_code||null};
+    const d=await sendTelegramMessage({token,chatId:chat_id,text:relayText,fetchImpl});return {ok:d.ok,error_code:d.errorCode};
    }));
    const delivered=results.filter(x=>x.ok).length;res.statusCode=delivered===results.length?200:502;
    return res.end(JSON.stringify({ok:delivered===results.length,delivered,attempted:results.length}));
   } catch(e){res.statusCode=400;return res.end(JSON.stringify({ok:false,error:'invalid_update_or_relay_failure'}));}
  };
 }
-module.exports={createHandler,parseIds,getTargets,safeEqual};
+module.exports={createHandler,parseIds,getTargets,safeEqual,sendTelegramMessage};
