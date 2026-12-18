@@ -58,3 +58,22 @@ test("does not draft a duplicate period", async () => {
   const monitor = createMonitor(env, { fetch: mockFetch(makeResult()), store });
   assert.equal((await monitor.pollOnce()).status, "DUPLICATE");
 });
+
+test("routes verified live result through shared Telegram bridge sender", async () => {
+  const deliveries = [];
+  const liveEnv = { ...env, BDG_AUTO_POST: "true", TELEGRAM_BOT_TOKEN: "server-side-test-token" };
+  const monitor = createMonitor(liveEnv, {
+    fetch: mockFetch(makeResult("Win Go 30s")),
+    sendTelegramMessage: async (chatId, message) => {
+      deliveries.push({ chatId, message });
+      return { ok: true, messageId: 9876 };
+    }
+  });
+  const out = await monitor.pollOnce();
+  assert.equal(out.status, "POSTED");
+  assert.equal(out.channel, "@Earn_Refer_India");
+  assert.equal(out.messageId, 9876);
+  assert.equal(deliveries.length, 1);
+  assert.equal(deliveries[0].chatId, "@Earn_Refer_India");
+  assert.match(deliveries[0].message, /Game: Win Go 30s/);
+});
