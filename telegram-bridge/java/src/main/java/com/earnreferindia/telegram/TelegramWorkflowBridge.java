@@ -100,7 +100,7 @@ public final class TelegramWorkflowBridge {
                 c.commit();
             } catch (SQLException e) {
                 c.rollback();
-                markAuditSinkFailedAfterRollback(c, dedupKey);
+                markAuditSinkFailed(dedupKey);
                 throw e;
             }
         } catch (SQLException e) {
@@ -133,15 +133,6 @@ public final class TelegramWorkflowBridge {
         } catch (SQLException ignored) {
             // Database unavailable: caller must retain auditSinkFailed=true in memory/result.
             // Deliberately do not log exception text, credentials, or request headers.
-        }
-    }
-
-    private void markAuditSinkFailedAfterRollback(Connection c, String key) throws SQLException {
-        String sql = "update private.telegram_deduplication_store " +
-                "set audit_sink_failed=true, updated_at=now() where dedup_key=? and status='LOCKED'";
-        try (PreparedStatement p = c.prepareStatement(sql)) {
-            p.setString(1, key);
-            p.executeUpdate();
         }
     }
 
