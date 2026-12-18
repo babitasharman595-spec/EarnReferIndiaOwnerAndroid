@@ -1,0 +1,34 @@
+name: Telegram Relay Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "telegram-bridge/**"
+      - ".github/workflows/telegram-relay-test.yml"
+  push:
+    branches:
+      - feat/bdg-channel-forward-relay
+    paths:
+      - "telegram-bridge/**"
+      - ".github/workflows/telegram-relay-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  relay-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: telegram-bridge
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run Telegram relay tests
+        run: npm test
