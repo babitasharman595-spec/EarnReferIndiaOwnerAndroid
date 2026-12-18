@@ -1,4 +1,8 @@
 import { setTimeout as delay } from "node:timers/promises";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { sendTelegramMessage: sharedTelegramSend } = require("../../telegram-bridge/api/telegram-relay.js");
 
 const CHANNEL_BY_GAME = Object.freeze({
   "Win Go 30s": "@Earn_Refer_India",
@@ -66,6 +70,7 @@ export function createMonitor(env = process.env, deps = {}) {
   const autoPost = String(env.BDG_AUTO_POST ?? "false").toLowerCase() === "true";
   const sourceVerified = String(env.BDG_SOURCE_VERIFIED ?? "false").toLowerCase() === "true";
   const token = String(env.TELEGRAM_BOT_TOKEN ?? "");
+  const sendTelegram = deps.sendTelegramMessage ?? ((chatId, text) => sharedTelegramSend({ token, chatId, text, fetchImpl }));
   const pollMs = Math.max(30_000, Number(env.BDG_POLL_MS ?? 30_000) || 30_000);
 
   async function pollOnce() {
@@ -84,15 +89,10 @@ export function createMonitor(env = process.env, deps = {}) {
     if (!autoPost) return { status: "DRAFT_ONLY", period: result.period, message: formatPost(result) };
     if (!token) return { status: "BLOCKED", reason: "Telegram bot token is not configured" };
     const channel = CHANNEL_BY_GAME[result.game];
-    const sent = await fetchImpl("https://api.telegram.org/bot" + token + "/sendMessage", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ chat_id: channel, text: formatPost(result), disable_web_page_preview: true })
-    });
-    const payload = await sent.json().catch(() => ({}));
-    if (!sent.ok || payload.ok !== true) throw new Error("Telegram delivery failed");
+    const delivery = await sendTelegram(channel, formatPost(result));
+    if (!delivery?.ok || delivery.messageId == null) throw new Error("Telegram delivery failed");
     await store.markSeen(key);
-    return { status: "POSTED", game: result.game, channel, period: result.period, messageId: payload.result?.message_id ?? null };
+    return { status: "POSTED", game: result.game, channel, period: result.period, messageId: delivery.messageId };
   }
 
   async function run(signal) {
