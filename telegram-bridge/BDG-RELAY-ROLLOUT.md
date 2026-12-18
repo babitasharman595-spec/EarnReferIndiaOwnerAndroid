@@ -30,3 +30,6 @@ Run `npm test` before deployment. Never commit secrets.
 - The required `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` entries are not present in the inspected project environment list.
 - Therefore the new relay code will deliberately refuse BDG forwarding until the persistent store migration is approved/applied and both server-only variables are configured.
 - No production environment variables, webhook settings, deployment, or database schema were changed during this audit.
+
+- Supabase read-only check on 2026-12-18 confirmed `public.telegram_relay_updates` does not exist yet. The migration remains unapplied; no database schema was changed.
+- GitHub Actions run #2 completed successfully for the dedicated Node.js relay test job.
