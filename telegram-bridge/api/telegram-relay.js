@@ -6,9 +6,25 @@ function parseNames(value) { return [...new Set(String(value || '').split(',').m
 function safeEqual(a,b) { const aa=Buffer.from(String(a||''),'utf8'), bb=Buffer.from(String(b||''),'utf8'); return aa.length===bb.length && aa.length>0 && crypto.timingSafeEqual(aa,bb); }
 function getMessage(u) { return u?.message || u?.channel_post || u?.edited_message || u?.edited_channel_post || null; }
 function getTargets(source, partner, eri) { const s=String(source); if(partner.includes(s)) return eri.filter(x=>x!==s); if(eri.includes(s)) return partner.filter(x=>x!==s); return []; }
+async function reserveRelayUpdate(env, update, channelPost, destination, fetchImpl) {
+ const base=String(env.SUPABASE_URL||'').replace(/\/$/,'');
+ const key=String(env.SUPABASE_SERVICE_ROLE_KEY||'');
+ if(!base||!key) return {configured:false};
+ const row={update_id:update.update_id,source_chat_id:String(channelPost.chat.id),source_message_id:channelPost.message_id,destination_chat_id:String(destination),status:'processing'};
+ const r=await fetchImpl(base+'/rest/v1/telegram_relay_updates?on_conflict=update_id',{method:'POST',headers:{apikey:key,authorization:'Bearer '+key,'content-type':'application/json',prefer:'resolution=ignore-duplicates,return=representation'},body:JSON.stringify(row)});
+ const data=await r.json().catch(()=>[]);
+ if(!r.ok) throw new Error('relay_store_reserve_failed');
+ return {configured:true,reserved:Array.isArray(data)&&data.length>0};
+}
+async function finishRelayUpdate(env, updateId, status, telegramMessageId, fetchImpl) {
+ const base=String(env.SUPABASE_URL||'').replace(/\/$/,'');
+ const key=String(env.SUPABASE_SERVICE_ROLE_KEY||'');
+ const r=await fetchImpl(base+'/rest/v1/telegram_relay_updates?update_id=eq.'+encodeURIComponent(String(updateId)),{method:'PATCH',headers:{apikey:key,authorization:'Bearer '+key,'content-type':'application/json',prefer:'return=minimal'},body:JSON.stringify({status,telegram_message_id:telegramMessageId||null,forwarded_at:status==='sent'?new Date().toISOString():null})});
+ if(!r.ok) throw new Error('relay_store_finalize_failed');
+}
 function createHandler(env=process.env, fetchImpl=fetch) {
  return async function telegramRelay(req,res) {
-  if(req.method==='GET' && req.url==='/api/telegram-relay'){res.statusCode=200;return res.end(JSON.stringify({service:'earnreferindia-telegram-bridge',status:'ready',configured:Boolean(env.TELEGRAM_BOT_TOKEN&&env.TELEGRAM_WEBHOOK_SECRET&&env.PARTNER_CHAT_IDS&&env.ERI_CHAT_IDS),bdgRelayConfigured:Boolean(env.TELEGRAM_BOT_TOKEN&&env.TELEGRAM_WEBHOOK_SECRET&&env.BDG_SOURCE_CHANNELS&&env.BDG_DESTINATION_CHANNEL)}));}
+  if(req.method==='GET' && req.url==='/api/telegram-relay'){res.statusCode=200;return res.end(JSON.stringify({service:'earnreferindia-telegram-bridge',status:'ready',configured:Boolean(env.TELEGRAM_BOT_TOKEN&&env.TELEGRAM_WEBHOOK_SECRET&&env.PARTNER_CHAT_IDS&&env.ERI_CHAT_IDS),bdgRelayConfigured:Boolean(env.TELEGRAM_BOT_TOKEN&&env.TELEGRAM_WEBHOOK_SECRET&&env.BDG_SOURCE_CHANNELS&&env.BDG_DESTINATION_CHANNEL&&env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY)}));}
   if(req.method!=='POST'){res.statusCode=405;res.setHeader('Allow','GET, POST');return res.end('Method Not Allowed');}
   const secret=String(env.TELEGRAM_WEBHOOK_SECRET||'');
   if(!secret||secret.length>256||! /^[A-Za-z0-9_-]+$/.test(secret)){res.statusCode=503;return res.end('Webhook secret configuration invalid');}
@@ -28,9 +44,14 @@ function createHandler(env=process.env, fetchImpl=fetch) {
     if(allowedNames.includes(sourceName)||allowedIds.includes(sourceId)) {
      const destination=String(env.BDG_DESTINATION_CHANNEL||'').trim();
      if(!destination){res.statusCode=503;return res.end('BDG destination is not configured');}
+     if(update.update_id==null){res.statusCode=400;return res.end('Telegram update_id is required');}
+     const reservation=await reserveRelayUpdate(env,update,channelPost,destination,fetchImpl);
+     if(!reservation.configured){res.statusCode=503;return res.end('Persistent relay store is not configured');}
+     if(!reservation.reserved){res.statusCode=200;return res.end(JSON.stringify({ok:true,duplicate:true}));}
      const r=await fetchImpl('https://api.telegram.org/bot'+token+'/forwardMessage',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat_id:destination,from_chat_id:sourceId,message_id:channelPost.message_id})});
      const d=await r.json().catch(()=>({}));
-     if(!r.ok||d.ok!==true){res.statusCode=502;return res.end(JSON.stringify({ok:false,error:'bdg_forward_failed',telegram_error_code:d.error_code||null}));}
+     if(!r.ok||d.ok!==true){await finishRelayUpdate(env,update.update_id,'failed',null,fetchImpl);res.statusCode=502;return res.end(JSON.stringify({ok:false,error:'bdg_forward_failed',telegram_error_code:d.error_code||null}));}
+     await finishRelayUpdate(env,update.update_id,'sent',d.result?.message_id||null,fetchImpl);
      res.statusCode=200;return res.end(JSON.stringify({ok:true,bdgForwarded:true,destination,message_id:d.result?.message_id||null}));
     }
     res.statusCode=200;return res.end(JSON.stringify({ok:true,ignored:true,reason:'bdg_source_not_allowlisted'}));
