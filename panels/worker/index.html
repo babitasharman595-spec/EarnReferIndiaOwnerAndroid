@@ -24,7 +24,23 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; }
 td, th { text-align: left; padding: 10px; border-bottom: 1px solid rgb(232, 237, 244); vertical-align: top; }
 .scroll { overflow: auto; }
 #status { margin: 10px 0px; color: rgb(170, 51, 51); }</style><meta name="viewport" content="width=device-width,initial-scale=1"><title>EarnReferIndia Worker Panel</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><header><div><b>EarnReferIndia</b><small>Worker Panel · आपके ग्राहक, लीड और कमाई</small></div><div id="userbar" class="hidden"><span id="who"></span> <button id="logoutBtn" class="secondary" type="button">Logout</button></div></header>
-<main><section id="login" class="card login"><h2>Worker Panel Login</h2><p class="muted">अपने registered email और password से login करें।</p><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"><button id="loginBtn" type="button" style="width:100%">Login</button><div id="status"></div><p class="muted">यह पैनल सुरक्षित Supabase authentication और role access का उपयोग करता है।</p></section>
+<main><section id="login" class="card login"><h2>Worker Panel Login</h2><p class="muted">अपने registered email और password से login करें।</p><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"><button id="loginBtn" type="button" style="width:100%">Login</button><div id="status"></div><p><a href="#" id="forgotPassword">पासवर्ड भूल गए? / Forgot password</a></p><p class="muted">यह पैनल सुरक्षित Supabase authentication और role access का उपयोग करता है।</p></section>
+
+<section id="recoveryBox" class="card login hidden">
+<h2>Worker Password Reset</h2>
+<p class="muted">अपने registered email पर reset link भेजें। लिंक खोलकर नया password सेट करें।</p>
+<form id="recoveryRequestForm">
+<label>Registered Email</label><input id="recoveryEmail" type="email" autocomplete="username" required>
+<button id="recoverySendBtn" type="submit">Send Reset Link</button>
+</form>
+<form id="recoverySetForm" class="hidden">
+<label>New Password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required>
+<label>Confirm New Password</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required>
+<button id="savePasswordBtn" type="submit">Save New Password</button>
+</form>
+<div id="recoveryMessage" role="status" aria-live="polite"></div>
+<p><a href="#" id="backToLogin">Back to Login</a></p>
+</section>
 <section id="app" class="hidden"><div class="card"><h2>Worker Dashboard</h2><div class="muted" id="identity"></div><div class="tabs" id="tabs"></div><div id="view"></div></div></section></main>
 <script>
 const SB_URL="https://ravksityhiteskvmwqmf.supabase.co", SB_KEY="sb_publishable_zBAvuD0FfyAZsvSMFDWH3w_Q8IzEFQx", ROLE="worker";
@@ -49,6 +65,43 @@ else if(label==="My Leads"){const rows=await getRows("leads",[["worker_id",worke
 else if(label==="My Commissions"){v.innerHTML=table(await getRows("commissions",[["worker_id",worker?.id]]),[["id","ID"],["amount","Amount"],["currency","Currency"],["status","Status"],["created_at","Date"]]);}
 }catch(e){v.innerHTML='<div class="notice">डेटा लोड नहीं हुआ: '+esc(e.message||e)+'</div>'}}
 async function addLead(){const {error}=await db.from("leads").insert({worker_id:worker.id,customer_name:$("ln").value.trim(),customer_mobile:$("lm").value.trim(),requirement:$("lr").value.trim()});$("actionmsg").textContent=error?error.message:"Lead submit हो गई।";if(!error)show("My Leads",document.querySelector(".tabs button:nth-child(4)"))}
+
+const recoveryBox=$("recoveryBox"), recoveryRequestForm=$("recoveryRequestForm"), recoverySetForm=$("recoverySetForm"), recoveryMessage=$("recoveryMessage");
+function recoveryView(mode){
+  $("login").classList.toggle("hidden",mode!=="login");
+  recoveryBox.classList.toggle("hidden",mode==="login");
+  recoveryRequestForm.classList.toggle("hidden",mode!=="request");
+  recoverySetForm.classList.toggle("hidden",mode!=="set");
+  recoveryMessage.textContent="";
+}
+$("forgotPassword").addEventListener("click",e=>{e.preventDefault();$("recoveryEmail").value=$("email").value.trim();recoveryView("request")});
+$("backToLogin").addEventListener("click",async e=>{e.preventDefault();await db.auth.signOut();recoveryView("login")});
+recoveryRequestForm.addEventListener("submit",async e=>{
+  e.preventDefault();const b=$("recoverySendBtn");b.disabled=true;recoveryMessage.textContent="Sending…";
+  try{
+    const {error}=await db.auth.resetPasswordForEmail($("recoveryEmail").value.trim(),{redirectTo:location.origin+location.pathname});
+    if(error)throw error;
+    recoveryMessage.textContent="यदि यह registered email मान्य है, तो reset link भेज दिया गया है। Inbox और Spam जाँचें।";
+  }catch(err){recoveryMessage.textContent=err.message||"Reset link नहीं भेजा जा सका।"}
+  finally{b.disabled=false}
+});
+recoverySetForm.addEventListener("submit",async e=>{
+  e.preventDefault();const password=$("newPassword").value, confirm=$("confirmPassword").value;
+  if(password.length<8){recoveryMessage.textContent="Password कम-से-कम 8 अक्षरों का होना चाहिए।";return}
+  if(password!==confirm){recoveryMessage.textContent="दोनों password एक जैसे नहीं हैं।";return}
+  const b=$("savePasswordBtn");b.disabled=true;recoveryMessage.textContent="Saving…";
+  try{
+    const {error}=await db.auth.updateUser({password});if(error)throw error;
+    recoveryMessage.textContent="Password सफलतापूर्वक बदल गया। अब नए password से login करें।";
+    await db.auth.signOut();recoverySetForm.reset();
+  }catch(err){recoveryMessage.textContent=err.message||"Password अपडेट नहीं हुआ।"}
+  finally{b.disabled=false}
+});
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="PASSWORD_RECOVERY"){recoveryView("set");return}
+  if(event==="SIGNED_IN" && session?.user && !recoveryBox.classList.contains("hidden") && !recoverySetForm.classList.contains("hidden")) return;
+});
+
 db.auth.getSession().then(({data})=>{if(data.session)boot(data.session.user)});
 $("loginBtn").addEventListener("click", async () => {
   const button = $("loginBtn"); button.disabled = true;
