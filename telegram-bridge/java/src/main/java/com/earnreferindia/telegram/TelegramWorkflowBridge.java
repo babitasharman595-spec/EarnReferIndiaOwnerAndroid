@@ -127,11 +127,17 @@ public final class TelegramWorkflowBridge {
         }
     }
 
+    /** Best-effort flag update on a fresh connection, normally after rollback. */
     public void markAuditSinkFailed(String key) {
-        try (Connection c = dataSource.getConnection()) {
-            markAuditSinkFailedAfterRollback(c, key);
+        if (key == null || key.trim().isEmpty() || key.length() > 200) return;
+        String sql = "update private.telegram_deduplication_store " +
+                "set audit_sink_failed=true, updated_at=now() where dedup_key=?";
+        try (Connection c = dataSource.getConnection();
+             PreparedStatement p = c.prepareStatement(sql)) {
+            p.setString(1, key);
+            p.executeUpdate();
         } catch (SQLException ignored) {
-            // Database unavailable: caller must retain auditSinkFailed=true in memory/result.
+            // Database unavailable: caller must treat the audit state as unresolved.
             // Deliberately do not log exception text, credentials, or request headers.
         }
     }
