@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createPredictionPipeline, createPredictionEvaluator } from "../src/prediction-pipeline.mjs";
+import { createIndependentSchedulers } from "../src/prediction-engine.mjs";
 
 const records = [...Array(20).fill("Red"), ...Array(10).fill("Green")]
   .map((result, index) => ({ period: "H-" + index, declaredAt: "2026-12-18T00:00:00Z", result }));
@@ -76,4 +77,38 @@ test("draft rejects a non-HTTPS owner board link", async () => {
     boardUrl: "http://board.example.in/win-go"
   });
   await assert.rejects(() => pipeline.runCycle("Win Go 30s"), /Board URL must use HTTPS/);
+});
+
+
+test("independent schedulers use 30s and 60s intervals and stop cleanly", () => {
+  const scheduled = [];
+  const cleared = [];
+  const statuses = [];
+  const timers = {
+    setInterval(callback, intervalMs) {
+      const handle = { callback, intervalMs };
+      scheduled.push(handle);
+      return handle;
+    },
+    clearInterval(handle) { cleared.push(handle); }
+  };
+  const scheduler = createIndependentSchedulers({
+    runCycle: async () => ({ status: "DRAFT_ONLY" }),
+    onStatus: status => statuses.push(status),
+    timers
+  });
+
+  assert.deepEqual(scheduler.intervals(), {
+    "Win Go 30s": 30_000,
+    "Win Go 1Min": 60_000
+  });
+  scheduler.start();
+  assert.deepEqual(scheduled.map(item => item.intervalMs), [30_000, 60_000]);
+  scheduler.start();
+  assert.equal(scheduled.length, 2, "start must not create duplicate timers");
+
+  scheduler.stop();
+  assert.equal(cleared.length, 2);
+  assert.equal(statuses.filter(item => item.status === "SCHEDULER_STARTED").length, 2);
+  assert.equal(statuses.filter(item => item.status === "SCHEDULER_STOPPED").length, 2);
 });
