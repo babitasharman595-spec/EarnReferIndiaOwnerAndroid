@@ -48,7 +48,7 @@ export function createPredictionEngine(options = {}) {
   return { predict };
 }
 
-export function formatPredictionPost(prediction) {
+export function formatPredictionPost(prediction, options = {}) {
   if (prediction?.status !== "ESTIMATE_READY") throw new Error("Only a ready estimate can be formatted");
   const lines = [
     "🧪 WIN GO EXPERIMENTAL ESTIMATE",
@@ -62,6 +62,12 @@ export function formatPredictionPost(prediction) {
     lines.push("- " + candidate.outcome + ": " + candidate.observedFrequency + "%");
   }
   lines.push("", prediction.disclaimer, "Not betting advice.");
+  const boardUrl = String(options.boardUrl ?? "").trim();
+  if (boardUrl) {
+    const parsed = new URL(boardUrl);
+    if (parsed.protocol !== "https:") throw new Error("Board URL must use HTTPS");
+    lines.push("", "Open our board: " + parsed.href);
+  }
   return lines.join("\n");
 }
 
