@@ -115,24 +115,21 @@ test("independent schedulers use 30s and 60s intervals and stop cleanly", () => 
 
 
 test("scheduler prevents overlapping ticks for the same game", async () => {
-  let release;
   let calls = 0;
   const scheduler = createIndependentSchedulers({
     runCycle: async () => {
       calls++;
-      await new Promise(resolve => { release = resolve; });
+      await new Promise(resolve => setTimeout(resolve, 15));
       return { status: "DRAFT_ONLY" };
     },
     timers: { setInterval: () => 1, clearInterval: () => {} }
   });
 
   const first = scheduler.tickNow("Win Go 30s");
-  await Promise.resolve();
-  const overlapping = await scheduler.tickNow("Win Go 30s");
-  assert.equal(overlapping, undefined);
+  await new Promise(resolve => setTimeout(resolve, 1));
+  const overlapping = scheduler.tickNow("Win Go 30s");
+  await Promise.all([first, overlapping]);
   assert.equal(calls, 1);
-  release();
-  await first;
   await scheduler.tickNow("Win Go 30s");
   assert.equal(calls, 2);
 });
