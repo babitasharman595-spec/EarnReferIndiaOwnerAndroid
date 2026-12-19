@@ -18,6 +18,10 @@ Isolated module for relaying only already-declared public Win Go results. It doe
 - In-memory duplicate protection is for local tests only. Production requires a durable idempotency store before auto-posting.
 - Configure secrets only in a secure server/Termux environment; never commit `.env` or bot tokens.
 
+## Owner prediction board link
+
+Set `BDG_BOARD_URL` to the owner's HTTPS board URL in the private runtime `.env` file. When configured, experimental prediction drafts append an **Open our board** link. Leave it blank until the owner supplies and approves the exact URL. Do not put credentials or access tokens in this URL.
+
 ## Expected public feed contract
 
 Only after verification, the feed adapter must return JSON like:
