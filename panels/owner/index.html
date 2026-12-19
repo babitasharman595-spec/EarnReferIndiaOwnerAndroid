@@ -220,16 +220,19 @@ recoverySetForm.addEventListener('submit',async e=>{
  b.disabled=true;b.textContent='Saving…';
  try{const {error}=await sb.auth.updateUser({password:p});if(error)throw error;
  recoveryMessage.className='success';recoveryMessage.textContent='Password सफलतापूर्वक बदल गया। अब नए Password से Login करें।';
- await sb.auth.signOut();history.replaceState(null,'',location.pathname+location.search);recoverySetForm.reset();window.setTimeout(()=>recoveryView('login'),1200);
- }catch(err){recoveryMessage.className='err';recoveryMessage.textContent=err.message||'Password अपडेट नहीं हुआ।'}finally{b.disabled=false;b.textContent='Save New Password'}
+ recoveryMode=false;await sb.auth.signOut();history.replaceState(null,'',location.pathname+location.search);recoverySetForm.reset();window.setTimeout(()=>recoveryView('login'),1200);
+ }catch(err){recoveryMessage.className='err';recoveryMessage.textContent=/session missing/i.test(err.message||'')?'Reset Link की अवधि खत्म हो गई है। नया Link भेजें।':(err.message||'Password अपडेट नहीं हुआ।')}finally{b.disabled=false;b.textContent='Save New Password'}
 });
-if(location.hash.includes('type=recovery'))recoveryView('set');
+let recoveryMode=location.hash.includes('type=recovery')||/[?&]type=recovery/.test(location.search);
+if(recoveryMode)recoveryView('set');
+sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recoveryMode=true;recoveryView('set')}});
+if(/error_code=otp_expired|error=access_denied/.test(location.hash)){recoveryView('request');recoveryMessage.className='err';recoveryMessage.textContent='Reset Link पुराना या इस्तेमाल हो चुका है। नया Link भेजें और उसे सिर्फ एक बार, उसी फोन के browser में खोलें।'}
 
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';$('loginBtn').disabled=true;$('loginBtn').textContent='Checking…';
  try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await enter(data.user)}catch(err){$('loginError').textContent=err.message||'Login failed'}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Secure Login'}});
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
 const {data:{session}}=await sb.auth.getSession();
-if(session){try{await enter(session.user)}catch(e){$('loginError').textContent=e.message}}
+if(session&&!recoveryMode){try{await enter(session.user)}catch(e){$('loginError').textContent=e.message}}
 </script>
 
 
