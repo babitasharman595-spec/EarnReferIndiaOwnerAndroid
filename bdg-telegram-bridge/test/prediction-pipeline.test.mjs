@@ -112,3 +112,48 @@ test("independent schedulers use 30s and 60s intervals and stop cleanly", () => 
   assert.equal(statuses.filter(item => item.status === "SCHEDULER_STARTED").length, 2);
   assert.equal(statuses.filter(item => item.status === "SCHEDULER_STOPPED").length, 2);
 });
+
+
+test("scheduler prevents overlapping ticks for the same game", async () => {
+  let release;
+  let calls = 0;
+  const scheduler = createIndependentSchedulers({
+    runCycle: async () => {
+      calls++;
+      await new Promise(resolve => { release = resolve; });
+      return { status: "DRAFT_ONLY" };
+    },
+    timers: { setInterval: () => 1, clearInterval: () => {} }
+  });
+
+  const first = scheduler.tickNow("Win Go 30s");
+  await Promise.resolve();
+  const overlapping = await scheduler.tickNow("Win Go 30s");
+  assert.equal(overlapping, undefined);
+  assert.equal(calls, 1);
+  release();
+  await first;
+  await scheduler.tickNow("Win Go 30s");
+  assert.equal(calls, 2);
+});
+
+test("scheduler reports cycle errors and remains usable afterward", async () => {
+  let calls = 0;
+  const statuses = [];
+  const scheduler = createIndependentSchedulers({
+    runCycle: async () => {
+      calls++;
+      if (calls === 1) throw new Error("provider temporarily unavailable");
+      return { status: "DRAFT_ONLY" };
+    },
+    onStatus: status => statuses.push(status),
+    timers: { setInterval: () => 1, clearInterval: () => {} }
+  });
+
+  await scheduler.tickNow("Win Go 1Min");
+  await scheduler.tickNow("Win Go 1Min");
+  assert.equal(calls, 2);
+  assert.equal(statuses[0].status, "CYCLE_ERROR");
+  assert.match(statuses[0].error, /provider temporarily unavailable/);
+  assert.equal(statuses[1].status, "CYCLE_COMPLETE");
+});
