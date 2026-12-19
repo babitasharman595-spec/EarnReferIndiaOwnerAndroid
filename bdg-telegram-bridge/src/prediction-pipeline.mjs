@@ -12,6 +12,7 @@ export function createPredictionPipeline(options = {}) {
   const sendTelegram = options.sendTelegramMessage;
   const store = options.store ?? createPredictionMemoryStore();
   const autoPost = options.autoPost === true;
+  const boardUrl = options.boardUrl ?? process.env.BDG_BOARD_URL ?? "";
   if (typeof historyProvider !== "function" || typeof periodProvider !== "function") {
     throw new Error("Verified historyProvider and periodProvider are required");
   }
@@ -31,7 +32,7 @@ export function createPredictionPipeline(options = {}) {
 
     const key = game + ":" + period;
     if (await store.hasSeen(key)) return { status: "DUPLICATE", game, period };
-    const message = formatPredictionPost(prediction);
+    const message = formatPredictionPost(prediction, { boardUrl });
     if (!autoPost) return { status: "DRAFT_ONLY", prediction, message, channel: CHANNEL_BY_GAME[game] };
 
     const delivery = await sendTelegram(CHANNEL_BY_GAME[game], message);
