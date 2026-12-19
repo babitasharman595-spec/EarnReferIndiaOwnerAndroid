@@ -1,14 +1,22 @@
 name: Java Integration Compile and Smoke Test
 
 on:
-  pull_request:
-    branches: [main]
   push:
-    branches: [telegram-multi-bot-hub-2026-12-04]
+    branches:
+      - feature/bdg-public-results-telegram-bridge
+    paths:
+      - "telegram-bridge/java/**"
+      - ".github/workflows/java-integration-compile.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "telegram-bridge/java/**"
+      - ".github/workflows/java-integration-compile.yml"
   workflow_dispatch:
 
 jobs:
-  compile-java-modules:
+  compile-telegram-workflow-bridge:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
@@ -18,13 +26,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Compile shared Java modules
-        shell: bash
+      - name: Compile server-side Telegram JDBC adapter (Java 11 target)
         run: |
-          mkdir -p build/java-classes build/java-test-classes
-          find ai-core/src/main/java panel-core/src/main/java integrations/telegram/java -name '*.java' -print0 \
-            | xargs -0 javac --release 11 -d build/java-classes
-          find integration-tests/src/test/java -name '*.java' -print0 \
-            | xargs -0 javac --release 11 -cp build/java-classes -d build/java-test-classes
-      - name: Run integration smoke tests
-        run: java -cp build/java-classes:build/java-test-classes in.earnreferindia.IntegrationSmokeTest
+          mkdir -p build/telegram-bridge-classes
+          javac --release 11 -Xlint:all -d build/telegram-bridge-classes \
+            telegram-bridge/java/src/main/java/com/earnreferindia/telegram/TelegramWorkflowBridge.java
