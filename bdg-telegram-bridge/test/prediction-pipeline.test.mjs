@@ -57,3 +57,23 @@ test("evaluator compares a later declared result to the saved estimate", () => {
     actualResult: "Green", hit: true, topCandidateHit: false
   });
 });
+
+test("draft includes the configured owner board link", async () => {
+  const pipeline = createPredictionPipeline({
+    historyProvider: async () => records,
+    periodProvider: async () => "NEXT-BOARD",
+    boardUrl: "https://board.example.in/win-go"
+  });
+  const result = await pipeline.runCycle("Win Go 30s");
+  assert.equal(result.status, "DRAFT_ONLY");
+  assert.match(result.message, /Open our board: https:\/\/board\.example\.in\/win-go/);
+});
+
+test("draft rejects a non-HTTPS owner board link", async () => {
+  const pipeline = createPredictionPipeline({
+    historyProvider: async () => records,
+    periodProvider: async () => "NEXT-INSECURE",
+    boardUrl: "http://board.example.in/win-go"
+  });
+  await assert.rejects(() => pipeline.runCycle("Win Go 30s"), /Board URL must use HTTPS/);
+});
