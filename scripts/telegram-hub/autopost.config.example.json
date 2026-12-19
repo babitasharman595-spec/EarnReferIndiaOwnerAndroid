@@ -1,0 +1,6 @@
+{
+  "channels": [
+    { "chat": "@CHANNEL_30_MIN", "everyMinutes": 30, "messages": ["REPLACE_WITH_APPROVED_MESSAGE_1", "REPLACE_WITH_APPROVED_MESSAGE_2"] },
+    { "chat": "@CHANNEL_1_MIN", "everyMinutes": 1, "messages": ["REPLACE_WITH_APPROVED_MESSAGE_1"] }
+  ]
+}
