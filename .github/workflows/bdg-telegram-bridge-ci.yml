@@ -1,0 +1,27 @@
+name: BDG Telegram Bridge Tests
+
+on:
+  push:
+    branches:
+      - feature/bdg-public-results-telegram-bridge
+      - feat/bdg-wingo-prediction-engine
+    paths:
+      - "bdg-telegram-bridge/**"
+      - ".github/workflows/bdg-telegram-bridge-ci.yml"
+  pull_request:
+    paths:
+      - "bdg-telegram-bridge/**"
+      - ".github/workflows/bdg-telegram-bridge-ci.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bdg-telegram-bridge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
