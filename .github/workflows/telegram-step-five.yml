@@ -1,0 +1,26 @@
+name: Telegram Step 5 Tests
+on:
+  push:
+    branches:
+      - telegram-step-five-controls
+    paths:
+      - 'telegram-bridge/**'
+      - '.github/workflows/telegram-step-five.yml'
+  pull_request:
+    paths:
+      - 'telegram-bridge/**'
+      - '.github/workflows/telegram-step-five.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: telegram-bridge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test test/*.test.js

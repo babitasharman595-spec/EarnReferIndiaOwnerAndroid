@@ -1,0 +1,8 @@
+'use strict';
+const test=require('node:test');const assert=require('node:assert/strict');
+const {ids,equalSecret,quickKeyboard,createHandler}=require('../api/step-five');
+test('Owner IDs are numeric, unique allowlist entries',()=>assert.deepEqual([...ids('123,abc,123,456')],['123','456']));
+test('webhook secret comparison is constant-time safe and rejects empty',()=>{assert.equal(equalSecret('secret','secret'),true);assert.equal(equalSecret('',''),false);assert.equal(equalSecret('secret','other'),false);});
+test('quick replies contain the four approved customer actions',()=>{const k=quickKeyboard();assert.deepEqual(k.keyboard.flat().map(x=>x.text),['How it works','Referral help','Contact support','My progress']);});
+test('unauthorized requests never call Telegram',async()=>{let called=false;const h=createHandler({TELEGRAM_WEBHOOK_SECRET:'abc',TELEGRAM_BOT_TOKEN:'x'},async()=>{called=true;});const req={method:'POST',headers:{'x-telegram-bot-api-secret-token':'wrong'},body:{message:{text:'/start'}}};const res={setHeader(){},end(v){this.body=v;}};await h(req,res);assert.equal(res.statusCode,401);assert.equal(called,false);});
+test('non-owner cannot pin messages',async()=>{let calls=[];const h=createHandler({TELEGRAM_WEBHOOK_SECRET:'abc',TELEGRAM_BOT_TOKEN:'x',TELEGRAM_OWNER_IDS:'100'},async(url,opts)=>{calls.push(url);return {ok:true,json:async()=>({ok:true,result:{}})};});const req={method:'POST',headers:{'x-telegram-bot-api-secret-token':'abc'},body:{message:{text:'/pin',from:{id:200},chat:{id:-100},reply_to_message:{message_id:5}}}};const res={setHeader(){},end(v){this.body=v;}};await h(req,res);assert.deepEqual(calls,[]);assert.match(res.body,/owner_only/);});
