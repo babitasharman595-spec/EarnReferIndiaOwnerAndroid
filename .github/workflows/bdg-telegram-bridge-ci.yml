@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/bdg-public-results-telegram-bridge
+      - feat/bdg-wingo-prediction-engine
     paths:
       - "bdg-telegram-bridge/**"
       - ".github/workflows/bdg-telegram-bridge-ci.yml"

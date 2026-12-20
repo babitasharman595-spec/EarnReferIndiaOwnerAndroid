@@ -19,6 +19,18 @@ function allowedFeedUrl(raw, allowlist) {
   return u;
 }
 
+export function unwrapPublicFeedResponse(payload) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    throw new Error("Invalid feed response envelope");
+  }
+  if (payload.code !== undefined && Number(payload.code) !== 0) {
+    const message = String(payload.msg ?? "upstream rejected request").slice(0, 120);
+    throw new Error("BDG_FEED_BLOCKED: upstream code " + String(payload.code) + ": " + message);
+  }
+  if (payload.data && typeof payload.data === "object") return payload.data;
+  return payload;
+}
+
 function validateResult(data, sourceUrl) {
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid result payload");
   const rawGame = String(data.game ?? "").trim().replace(/\s+/g, " ");
@@ -83,7 +95,8 @@ export function createMonitor(env = process.env, deps = {}) {
     if (declaredLength > MAX_RESPONSE_BYTES) throw new Error("Feed response too large");
     const raw = await response.text();
     if (Buffer.byteLength(raw) > MAX_RESPONSE_BYTES) throw new Error("Feed response too large");
-    const result = validateResult(JSON.parse(raw), feedUrl.href);
+    const payload = unwrapPublicFeedResponse(JSON.parse(raw));
+    const result = validateResult(payload, feedUrl.href);
     const key = result.game + ":" + result.period;
     if (await store.hasSeen(key)) return { status: "DUPLICATE", period: result.period };
     if (!autoPost) return { status: "DRAFT_ONLY", period: result.period, message: formatPost(result) };

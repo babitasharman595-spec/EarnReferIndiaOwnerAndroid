@@ -22,8 +22,7 @@ if [[ "${BDG_SOURCE_VERIFIED:-false}" != "true" ]]; then
   exit 12
 fi
 if [[ "${BDG_AUTO_POST:-false}" != "true" ]]; then
-  echo "BLOCKED: Telegram auto-post is not enabled in the local secret configuration."
-  exit 13
+  echo "INFO: Telegram auto-post is OFF; engine will run in read-only/draft mode."
 fi
 if [[ -z "${TELEGRAM_BOT_TOKEN:-}" || -z "${BDG_RESULTS_FEED_URL:-}" ]]; then
   echo "BLOCKED: Telegram token or official feed URL is missing."
