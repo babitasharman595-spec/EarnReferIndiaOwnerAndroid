@@ -23,7 +23,11 @@ function loadConfig() {
   const cfg = JSON.parse(fs.readFileSync(CONFIG, "utf8"));
   if (!Array.isArray(cfg.channels) || !cfg.channels.length) throw new Error("config: channels list is empty");
   for (const c of cfg.channels) {
-    if (!c.chat || !(Number(c.everyMinutes) > 0)) throw new Error("config: each channel needs chat and everyMinutes > 0");
+    const seconds = Number(c.everySeconds);
+    const minutes = Number(c.everyMinutes);
+    if (!c.chat || !((Number.isFinite(seconds) && seconds > 0) || (Number.isFinite(minutes) && minutes > 0))) {
+      throw new Error("config: each channel needs chat and a positive everySeconds or everyMinutes interval");
+    }
     if (!Array.isArray(c.messages) || !c.messages.length) throw new Error(`config: ${c.chat} has no messages`);
     if (c.messages.some(m => /REPLACE_WITH/i.test(m))) throw new Error(`config: ${c.chat} still has placeholder text; add the approved messages`);
   }
@@ -45,6 +49,7 @@ async function canPost(chat) {
   return m.status === "administrator" && m.can_post_messages === true;
 }
 async function check() {
+  if (!TOKEN) throw new Error("EARNREFERINDIA_BOT_TOKEN is not set");
   const cfg = loadConfig();
   for (const c of cfg.channels) {
     try { console.log(c.chat, (await canPost(c.chat)) ? "OK posting permission" : "MISSING: make the bot admin with Post Messages"); }
@@ -74,7 +79,8 @@ async function run() {
   state.counts ||= {};
   const now = Date.now();
   for (const c of cfg.channels) state.next[c.chat] ||= now;
-  log({ status: "started", channels: cfg.channels.map(c => `${c.chat}/${c.everyMinutes}min`) });
+  const intervalMs = c => Number(c.everySeconds) > 0 ? Number(c.everySeconds) * 1000 : Number(c.everyMinutes) * 60000;
+  log({ status: "started", channels: cfg.channels.map(c => `${c.chat}/${Number(c.everySeconds) > 0 ? c.everySeconds + "s" : c.everyMinutes + "min"}`) });
   while (true) {
     if (fs.existsSync(STOP)) { log({ status: "stopped_by_STOP_file" }); return; }
     const t = Date.now();
@@ -83,7 +89,7 @@ async function run() {
         const idx = state.counts[c.chat] || 0;
         const ok = await postOne(c, idx, state);
         if (ok) state.counts[c.chat] = idx + 1;
-        state.next[c.chat] = ok ? Math.max(state.next[c.chat] + c.everyMinutes * 60000, Date.now() + 1000) : Date.now() + 15000;
+        state.next[c.chat] = ok ? Date.now() + intervalMs(c) : Date.now() + 15000;
         writeState(state);
       }
     }
