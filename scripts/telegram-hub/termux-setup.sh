@@ -15,15 +15,13 @@ curl -fsSL "$BASE/autopost.mjs" -o autopost.mjs
 echo "== 2/4 जानकारी =="
 printf "बॉट टोकन (टाइप करते समय दिखेगा नहीं): "; read -r -s TOKEN <&3; echo
 printf "पहले चैनल का नाम (जैसे @MyChannel): "; read -r C1 <&3
-printf "  हर कितने मिनट में पोस्ट? (जैसे 30): "; read -r M1 <&3
 printf "  पोस्ट का टेक्स्ट: "; read -r T1 <&3
 printf "दूसरे चैनल का नाम: "; read -r C2 <&3
-printf "  हर कितने मिनट में पोस्ट? (जैसे 1): "; read -r M2 <&3
 printf "  पोस्ट का टेक्स्ट: "; read -r T2 <&3
 
-C1="$C1" M1="$M1" T1="$T1" C2="$C2" M2="$M2" T2="$T2" node -e '
+C1="$C1" T1="$T1" C2="$C2" T2="$T2" node -e '
 const e=process.env;
-const cfg={channels:[{chat:e.C1.trim(),everyMinutes:Number(e.M1),messages:[e.T1]},{chat:e.C2.trim(),everyMinutes:Number(e.M2),messages:[e.T2]}]};
+const cfg={channels:[{chat:e.C1.trim(),everySeconds:30,messages:[e.T1]},{chat:e.C2.trim(),everySeconds:60,messages:[e.T2]}]};
 require("fs").writeFileSync("autopost.config.json",JSON.stringify(cfg,null,2));'
 umask 077
 { echo "EARNREFERINDIA_BOT_TOKEN=$TOKEN"; echo "AUTO_POST_ENABLED=true"; [ -n "$TELEGRAM_API_BASE" ] && echo "TELEGRAM_API_BASE=$TELEGRAM_API_BASE"; true; } > .env
