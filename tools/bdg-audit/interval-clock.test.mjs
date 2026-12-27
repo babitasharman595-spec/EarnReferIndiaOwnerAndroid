@@ -6,6 +6,8 @@ import {
   createObservation,
   comparePeriodReads,
   classifyCapture,
+  createCaptureDeduplicator,
+  matchResultToPeriod,
 } from "./interval-clock.mjs";
 
 test("keeps 30-second and 60-second cycles independent", () => {
@@ -63,4 +65,19 @@ test("validates screenshot hash and confidence bounds", () => {
     wallClockCapturedIso: "2026-12-27T11:00:00.000Z", periodId: "X",
     confidence: 1.1,
   }), /confidence/);
+});
+
+test("detects duplicate screenshot hashes within one audit session", () => {
+  const dedupe = createCaptureDeduplicator();
+  const hash = "a".repeat(64);
+  assert.equal(dedupe.remember(hash), false);
+  assert.equal(dedupe.remember(hash.toUpperCase()), true);
+  assert.equal(dedupe.size, 1);
+  assert.throws(() => dedupe.remember("not-a-hash"), /SHA-256/);
+});
+
+test("matches a result only to the exact observed source Period ID", () => {
+  assert.equal(matchResultToPeriod("000123", "000123"), "MATCHED_PERIOD_ID");
+  assert.equal(matchResultToPeriod("000123", "123"), "REVIEW_REQUIRED");
+  assert.equal(matchResultToPeriod("", "000123"), "REVIEW_REQUIRED");
 });
