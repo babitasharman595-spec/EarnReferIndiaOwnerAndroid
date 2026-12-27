@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Password Reset</title>
+<style>
+body{font:15px system-ui,Arial;background:#f3f6fb;color:#17243b;margin:0;padding:16px}
+main{max-width:440px;margin:7vh auto;background:#fff;border-radius:14px;padding:18px}
+input,button{width:100%;box-sizing:border-box;padding:12px;margin:6px 0 12px;border-radius:8px;font:inherit}
+input{border:1px solid #ccd5e2}
+button{border:0;background:#1457a6;color:#fff;font-weight:700}
+.hidden{display:none}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<main>
+<h2>Password Reset</h2>
+<section id="ask">
+<label for="email">Registered Email</label>
+<input id="email" type="email" autocomplete="username">
+<button id="send" type="button">Reset link भेजें</button>
+</section>
+<section id="set" class="hidden">
+<label for="p1">नया Password (कम से कम 8 अक्षर)</label>
+<input id="p1" type="password" autocomplete="new-password">
+<label for="p2">Password दोबारा</label>
+<input id="p2" type="password" autocomplete="new-password">
+<button id="save" type="button">Password बदलें</button>
+</section>
+<p id="status" role="status"></p>
+<p><a href="index.html">Login पेज पर जाएँ</a></p>
+</main>
+<script>
+const hash = new URLSearchParams(location.hash.slice(1));
+const isRecovery = hash.get("type") === "recovery";
+const linkError = hash.get("error_description");
+const db = supabase.createClient("https://ravksityhiteskvmwqmf.supabase.co", "sb_publishable_zBAvuD0FfyAZsvSMFDWH3w_Q8IzEFQx");
+const $ = id => document.getElementById(id);
+const msg = text => { $("status").textContent = text; };
+
+function showSet() {
+  $("ask").classList.add("hidden");
+  $("set").classList.remove("hidden");
+}
+
+db.auth.onAuthStateChange(event => { if (event === "PASSWORD_RECOVERY") showSet(); });
+if (linkError) msg("Link काम नहीं कर रहा: " + linkError + " — नया link मँगाएँ।");
+else if (isRecovery) db.auth.getSession().then(({ data }) => { if (data.session) showSet(); });
+
+$("send").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  if (!email) return msg("Email लिखें।");
+  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  msg(error ? error.message : "अगर यह email registered है, तो reset link भेज दिया गया है।");
+});
+
+$("save").addEventListener("click", async () => {
+  const first = $("p1").value;
+  if (first.length < 8) return msg("Password कम से कम 8 अक्षर का रखें।");
+  if (first !== $("p2").value) return msg("दोनों Password मेल नहीं खाते।");
+  const { error } = await db.auth.updateUser({ password: first });
+  if (error) return msg(error.message);
+  await db.auth.signOut();
+  $("set").classList.add("hidden");
+  msg("Password बदल गया। अब नए Password से login करें।");
+});
+</script>
+</body>
+</html>
