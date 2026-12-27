@@ -28,3 +28,9 @@ jobs:
             | xargs -0 javac --release 11 -cp build/java-classes -d build/java-test-classes
       - name: Run integration smoke tests
         run: java -cp build/java-classes:build/java-test-classes in.earnreferindia.IntegrationSmokeTest
+      - name: Set up Node.js for timing audit tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run 30-second and 1-minute timing audit tests
+        run: node --test tools/bdg-audit/*.test.mjs
