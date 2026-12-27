@@ -106,5 +106,5 @@ function assertPositive(value, name) {
   if (!Number.isFinite(value) || value <= 0) throw new RangeError(name + " must be finite and positive");
 }
 function isValidIsoDate(value) {
-  return typeof value === "string" && !Number.isNaN(Date.parse(value)) && /^\\d{4}-\\d\\d-\\d\\dT/.test(value);
+  return typeof value === "string" && !Number.isNaN(Date.parse(value)) && /^\d{4}-\d\d-\d\dT/.test(value);
 }
